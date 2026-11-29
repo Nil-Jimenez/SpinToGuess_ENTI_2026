@@ -1,16 +1,30 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Windows;
 
 public class CameraMovement : MonoBehaviour
 {
-    [SerializeField] private float maxYaw = 8f;     
-    [SerializeField] private float maxPitch = 5f;   
+    public bool firstPersonMode = false;
 
-    [SerializeField] private float smoothSpeed = 6f; 
+    [Header("Cámara fija")]
+    [SerializeField] private float maxYaw = 8f;
+    [SerializeField] private float maxPitch = 5f;
+
+    [SerializeField] private float smoothSpeed = 6f;
     [Range(0f, 0.5f)]
-    [SerializeField] private float deadZone = 0.05f; 
+    [SerializeField] private float deadZone = 0.05f;
 
     [SerializeField] private CursorLockMode cursorMode = CursorLockMode.Confined;
+
+    [Header("First person")]
+    [SerializeField] private Transform playerBody;
+    [SerializeField] private float moveSpeed = 4f;
+    [SerializeField] private float mouseSensitivity = 0.1f;
+    [SerializeField] private float maxLookAngle = 80f;
+    [SerializeField] private float gravity = -20f;
+    [SerializeField] private bool restoreFixedPoseOnExit = true;
+    [SerializeField] private GameObject crosshair;
 
     public bool canMove;
     public Vector3 LookDirection;
@@ -18,20 +32,62 @@ public class CameraMovement : MonoBehaviour
     private Quaternion baseRotation;
     private Vector2 currentOffset;
 
+    // first person
+    private bool isFirstPerson;
+    private CharacterController characterController;
+    private float pitch;
+    private float verticalVelocity;
+    private Vector3 savedBodyPosition;
+    private Quaternion savedBodyRotation;
+
+    private InputSystem_Actions inputActions;
+
+    private void Awake()
+    {
+        inputActions = new InputSystem_Actions();
+    }
+
+    private void OnEnable()
+    {
+        inputActions.Player.Look.Enable();
+        inputActions.Player.Move.Enable();
+    }
+
+    private void OnDisable()
+    {
+        inputActions.Player.Look.Disable();
+        inputActions.Player.Move.Disable();
+    }
+
     void Start()
     {
+
         canMove = true;
         baseRotation = transform.localRotation;
 
         Cursor.visible = true;
-        Cursor.lockState = cursorMode; 
+        Cursor.lockState = cursorMode;
+
     }
 
     void Update()
     {
+        if (firstPersonMode != isFirstPerson)
+        {
+            if (firstPersonMode) EnterFirstPerson();
+            else ExitFirstPerson();
+        }
+
         if (!canMove || Time.timeScale <= 0) return;
         if (Mouse.current == null) return;
 
+        if (isFirstPerson) UpdateFirstPerson();
+        else UpdateFixedCamera();
+    }
+
+
+    private void UpdateFixedCamera()
+    {
         Vector2 mousePos = Mouse.current.position.ReadValue();
         Vector2 normalized = new Vector2(
             mousePos.x / Screen.width,
@@ -50,6 +106,111 @@ public class CameraMovement : MonoBehaviour
         LookDirection = transform.forward;
     }
 
+
+    private void EnterFirstPerson()
+    {
+        if (playerBody == null) playerBody = transform.parent;
+        if (playerBody == null)
+        {
+            firstPersonMode = false;
+            return;
+        }
+
+        crosshair.SetActive(firstPersonMode);
+
+        characterController = playerBody.GetComponent<CharacterController>();
+
+        savedBodyPosition = playerBody.position;
+        savedBodyRotation = playerBody.rotation;
+
+        pitch = Mathf.DeltaAngle(0f, baseRotation.eulerAngles.x); 
+        currentOffset = Vector2.zero;
+        verticalVelocity = 0f;
+
+        isFirstPerson = true;
+        SetCursorFree(!canMove);
+    }
+
+    private void ExitFirstPerson()
+    {
+        isFirstPerson = false;
+        crosshair.SetActive(firstPersonMode);
+
+        if (restoreFixedPoseOnExit && playerBody != null)
+        {
+            if (characterController != null) characterController.enabled = false;
+            playerBody.SetPositionAndRotation(savedBodyPosition, savedBodyRotation);
+            if (characterController != null) characterController.enabled = true;
+        }
+
+        ResetXrotation();
+        Cursor.lockState = cursorMode;
+        Cursor.visible = true;
+    }
+
+    private void UpdateFirstPerson()
+    {
+        float dt = Time.deltaTime;
+
+        Vector2 look = inputActions.Player.Look.ReadValue<Vector2>() * mouseSensitivity;
+        playerBody.Rotate(0f, look.x, 0f, Space.World);
+        pitch = Mathf.Clamp(pitch - look.y, -maxLookAngle, maxLookAngle);
+        transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        LookDirection = transform.forward;
+
+        Vector2 input = inputActions.Player.Move.ReadValue<Vector2>();
+
+        Vector3 move = playerBody.right * input.x + playerBody.forward * input.y;
+        move = Vector3.ClampMagnitude(move, 1f) * moveSpeed;
+
+        if (characterController != null)
+        {
+            if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            verticalVelocity += gravity * dt;
+            move.y = verticalVelocity;
+            characterController.Move(move * dt);
+        }
+        else if (playerBody != null)
+        {
+            playerBody.position += move * dt;
+        }
+    }
+
+    public void SetFirstPerson(bool value)
+    {
+        firstPersonMode = value;
+    }
+
+    private void SetCursorFree(bool free)
+    {
+        Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
+        Cursor.visible = free;
+    }
+
+
+    public void onUI()
+    {
+        canMove = false;
+        if (isFirstPerson) SetCursorFree(true); 
+    }
+
+    public void onGame()
+    {
+        canMove = true;
+        if (isFirstPerson) SetCursorFree(false);
+    }
+
+    public void onGrabWheel()
+    {
+        canMove = false;
+        Cursor.visible = false;
+    }
+
+    public void onGrabWheelEnd()
+    {
+        StartCoroutine(EndSpinGrab());
+    }
+
     private float ApplyDeadZone(float value)
     {
         if (Mathf.Abs(value) < deadZone) return 0f;
@@ -65,5 +226,20 @@ public class CameraMovement : MonoBehaviour
     public void SetBaseRotation(Quaternion newBase)
     {
         baseRotation = newBase;
+    }
+
+    IEnumerator EndSpinGrab()
+    {
+        yield return new WaitForSeconds(0.5f);
+        canMove = true;
+
+        if (isFirstPerson)
+        {
+            SetCursorFree(false); 
+            yield break;
+        }
+
+        Cursor.visible = true;
+        ResetXrotation();
     }
 }

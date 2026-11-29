@@ -6,6 +6,8 @@ public class RoundContext
     public int SpinsLeft { get; private set; }
     public bool TurnEnded { get; private set; }
 
+    public bool HasSpins => SpinsLeft > 0;
+
     public event Action<int> MoneyChanged;
     public event Action<int> SpinsChanged;
 
@@ -28,6 +30,7 @@ public class RoundContext
 
     public void UseSpin()
     {
+        if (SpinsLeft <= 0) return;
         SpinsLeft--;
         SpinsChanged?.Invoke(SpinsLeft);
     }

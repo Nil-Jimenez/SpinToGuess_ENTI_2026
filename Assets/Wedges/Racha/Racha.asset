@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2ea4056dd11e1046ac67d4146b345a1, type: 3}
+  m_Name: Racha
+  m_EditorClassIdentifier: Assembly-CSharp::WheelTile
+  tileName: Streak
+  type: 9
+  points: 0
+  multiplier: 1
+  slotSize: 1
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: c493ca2e7acca354a9f1b7b59a7c55cc, type: 3}
