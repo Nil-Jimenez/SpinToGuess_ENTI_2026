@@ -180,8 +180,6 @@ public class WheelSpinInput : MonoBehaviour
             swing += Gamepad.current.rightStick.ReadValue().x * gamepadPixelsPerSecond * dt;
         }
 
-        swing += Input.GetAxisRaw("Mouse Y") * 10f;
-
         return invertSwing ? -swing : swing;
     }
 

@@ -23,7 +23,7 @@ public enum HalfSide
     First, Second 
 }
 
-
+[System.Serializable]
 public class WheelSlot
 {
     public WheelTile tile;                    
