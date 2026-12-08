@@ -14,6 +14,7 @@ public class WheelTileMesh : MonoBehaviour
     [SerializeField] private float gapDegrees = 0.8f;
     [SerializeField, Range(2, 24)] private int arcSegments = 6;
 
+#if UNITY_EDITOR
     private void OnValidate()
     {
         slotCount = Mathf.Max(1, slotCount);
@@ -27,7 +28,7 @@ public class WheelTileMesh : MonoBehaviour
             }
         };
     }
-
+#endif
     private void Awake()
     {
         Rebuild();

@@ -17,4 +17,4 @@ MonoBehaviour:
   points: 0
   multiplier: 1
   slotSize: 1
-  tileVisualPrefab: {fileID: 8225626178119711091, guid: c493ca2e7acca354a9f1b7b59a7c55cc, type: 3}
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: 73faf1799300f6443949740bf82b3a14, type: 3}

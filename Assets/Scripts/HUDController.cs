@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using System.Collections;
 
 public class HUDController : MonoBehaviour
 {
@@ -10,6 +11,8 @@ public class HUDController : MonoBehaviour
     [SerializeField] private TMP_Text moneyText;
     [SerializeField] private TMP_Text spinsText;
     [SerializeField] private TMP_Text messageText;
+    [SerializeField] private float messageDuration = 5f;
+    private Coroutine messageRoutine;
 
     private RoundContext ctx;
 
@@ -57,7 +60,20 @@ public class HUDController : MonoBehaviour
 
     private void UpdateMoney(int money) => moneyText.text = money + " €";
     private void UpdateSpins(int spins) => spinsText.text = spins.ToString();
-    private void ShowMessage(string msg) => messageText.text = msg;
+    private void ShowMessage(string msg)
+    {
+        if (messageRoutine != null) StopCoroutine(messageRoutine);
+
+        messageText.text = msg;
+        messageRoutine = StartCoroutine(ClearMessage());
+    }
+
+    private IEnumerator ClearMessage()
+    {
+        yield return new WaitForSeconds(messageDuration);
+        messageText.text = "";
+        messageRoutine = null;
+    }
 
     public void EnableInteractionText(string text)
     {
@@ -69,4 +85,6 @@ public class HUDController : MonoBehaviour
     {
         interactionText.gameObject.SetActive(false);
     }
+
+    
 }

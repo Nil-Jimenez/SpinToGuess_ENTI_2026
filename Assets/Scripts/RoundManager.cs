@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class RoundManager : MonoBehaviour
+public partial class RoundManager : MonoBehaviour
 {
     public enum State { WaitingAction, Spinning, ChoosingConsonant, RoundOver }
 
@@ -27,6 +27,9 @@ public class RoundManager : MonoBehaviour
     [SerializeField] private int insuranceSpins = 3;
     [SerializeField] private float extraSpinDelay = 1.2f;
 
+    [SerializeField] private GameObject winPanel;
+
+    
     public RoundContext Context { get; private set; }
     public PhraseBoard Board { get; private set; }
     private State state;
@@ -52,13 +55,13 @@ public class RoundManager : MonoBehaviour
     public event Action<string> Message;
 
     private WheelTile currentTile;
-    private int currentValue;         
-    private int insuranceSpinsLeft;    
+    private int currentValue;
+    private int insuranceSpinsLeft;
     private bool inStreak;
     private int vowelsBought;
     private bool vowelPaid;
     private int streakStep;
-    private int streakPending;         
+    private int streakPending;
 
     private readonly HashSet<string> usedPhrases = new HashSet<string>();
 
@@ -73,7 +76,7 @@ public class RoundManager : MonoBehaviour
 
     public void StartRound()
     {
-        wheel.RestoreLayout(); 
+        wheel.RestoreLayout();
 
         Context = new RoundContext(spinsPerRound);
         insuranceSpinsLeft = 0;
@@ -81,8 +84,15 @@ public class RoundManager : MonoBehaviour
         vowelPaid = false;
         inStreak = false;
         streakPending = 0;
+        doubleValues = false;
+        activeComodin = null;
 
         var entry = phraseSet.GetRandom(difficulty, usedPhrases);
+        if (entry == null) 
+        {
+            usedPhrases.Clear();
+            entry = phraseSet.GetRandom(difficulty, usedPhrases);
+        }
         Board = new PhraseBoard(entry.text, entry.category);
         boardView.Show(Board);
 
@@ -99,7 +109,11 @@ public class RoundManager : MonoBehaviour
     {
         if (CurrentState != State.WaitingAction || !Context.HasSpins) return;
 
-        Context.UseSpin();
+        if (activeComodin == null) 
+        {
+            Context.UseSpin();
+            if (doubleValues) wheel.ReplaceRandomTile(loseTurnTile);
+        }
         CurrentState = State.Spinning;
         wheel.SpinWheelWithPower(power);
     }
@@ -175,12 +189,6 @@ public class RoundManager : MonoBehaviour
     {
         if (!vowelPaid || CurrentState != State.ChoosingConsonant) return;
 
-        if (!PhraseBoard.IsVowel(letter))
-        {
-            Message?.Invoke("Eso no es una vocal");
-            return;
-        }
-
         int found = Board.Guess(letter);
         if (found == -1)
         {
@@ -231,6 +239,12 @@ public class RoundManager : MonoBehaviour
 
     private void HandleSpinFinished(WheelTile tile)
     {
+        if (activeComodin != null)
+        {
+            StartCoroutine(ResolveComodinSpin(tile));
+            return;
+        }
+
         bool insured = insuranceSpinsLeft > 0;
         if (insured) insuranceSpinsLeft--;
 
@@ -250,6 +264,7 @@ public class RoundManager : MonoBehaviour
         }
 
         currentValue = tile.points * tile.multiplier;
+        if (doubleValues && tile.type == TileType.Value) currentValue *= 2;
 
         switch (tile.type)
         {
@@ -262,6 +277,7 @@ public class RoundManager : MonoBehaviour
 
             case TileType.Block:
                 currentValue = wheel.SumTopValues(3) / 2;
+                if (doubleValues) currentValue *= 2;
                 Message?.Invoke($"Bloque: {currentValue} € por letra");
                 CurrentState = State.ChoosingConsonant;
                 break;
@@ -330,14 +346,13 @@ public class RoundManager : MonoBehaviour
 
             case TileType.Balance:
                 if (hit) Context.AddMoney(currentTile.points);
-                
+
                 if (wheel.ReplaceRandomTile(bankruptTile))
                     Message?.Invoke("Un gajo se ha convertido en Quiebra");
                 break;
         }
     }
 
-    // ---------- Racha ----------
 
     private void ResolveStreak(int found)
     {
@@ -347,7 +362,7 @@ public class RoundManager : MonoBehaviour
             streakStep++;
             streakPending += value * found;
 
-            if (Board.IsSolved)   
+            if (Board.IsSolved)
             {
                 CashStreak();
                 FinishAction();
@@ -355,7 +370,7 @@ public class RoundManager : MonoBehaviour
             }
 
             Message?.Invoke($"Racha: {streakPending} € acumulados. ¿Sigues o te plantas?");
-            return; 
+            return;
         }
 
         inStreak = false;
@@ -398,8 +413,8 @@ public class RoundManager : MonoBehaviour
             char v = vowels[r];
             vowels.RemoveAt(r);
 
-            if (Board.IsLetterShown(v)) penalty += penaltyPerVowel; // ya estaba en el panel
-            else Board.Guess(v);                                    // se descubre
+            if (Board.IsLetterShown(v)) penalty += penaltyPerVowel;
+            else Board.Guess(v);
         }
 
         if (penalty > 0) LoseMoney(penalty);
@@ -410,7 +425,7 @@ public class RoundManager : MonoBehaviour
     {
         Message?.Invoke("¡Tiro extra!");
         yield return new WaitForSeconds(extraSpinDelay);
-        wheel.SpinWheelWithPower(UnityEngine.Random.Range(0.3f, 1f)); 
+        wheel.SpinWheelWithPower(UnityEngine.Random.Range(0.3f, 1f));
     }
 
 
@@ -427,6 +442,7 @@ public class RoundManager : MonoBehaviour
             CurrentState = State.RoundOver;
             Context.AddMoney(Context.SpinsLeft * moneyPerLeftoverSpin);
             RoundWon?.Invoke(Context.RoundMoney);
+            winPanel.SetActive(true);
             return;
         }
 

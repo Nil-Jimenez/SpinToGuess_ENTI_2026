@@ -1,0 +1,78 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+
+public class PlayerInventory : MonoBehaviour
+{
+    [SerializeField] private RoundManager roundManager;
+    [SerializeField] private int startingMoney = 0;
+    [SerializeField] private int maxComodines = 3;
+    [SerializeField] private TMP_Text totalMoneyText;
+
+    private readonly List<Comodin> comodines = new List<Comodin>();
+
+    public int Money { get; private set; }
+    public IReadOnlyList<Comodin> Comodines => comodines;
+    public bool IsFull => comodines.Count >= maxComodines;
+
+    public event Action Changed;
+
+    private void Awake() => Money = startingMoney;
+
+    private void Start() => UpdateTotalMoney();
+
+    private void UpdateTotalMoney() => totalMoneyText.text = $"Total: {Money} €";
+
+    private void OnEnable()
+    {
+        roundManager.RoundWon += AddMoney;
+        roundManager.RoundLost += ResetRun;
+        Changed += UpdateTotalMoney;
+    }
+
+    private void OnDisable()
+    {
+        Changed -= UpdateTotalMoney;
+        roundManager.RoundWon -= AddMoney;
+        roundManager.RoundLost -= ResetRun;
+    }
+
+    public void AddMoney(int amount)
+    {
+        Money += amount;
+        Changed?.Invoke();
+    }
+
+    public bool TrySpend(int amount)
+    {
+        if (Money < amount) return false;
+        Money -= amount;
+        Changed?.Invoke();
+        return true;
+    }
+
+    public bool TryBuy(Comodin comodin)
+    {
+        if (comodin == null || IsFull || !TrySpend(comodin.price)) return false;
+        comodines.Add(comodin);
+        Changed?.Invoke();
+        return true;
+    }
+
+    public void Use(int index)
+    {
+        if (index < 0 || index >= comodines.Count) return;
+        if (!roundManager.UseComodin(comodines[index])) return;
+        comodines.RemoveAt(index);
+        Changed?.Invoke();
+    }
+
+
+    public void ResetRun()
+    {
+        Money = startingMoney;
+        comodines.Clear();
+        Changed?.Invoke();
+    }
+}

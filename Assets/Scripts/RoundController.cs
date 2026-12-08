@@ -13,10 +13,11 @@ public class RoundController : MonoBehaviour
     [SerializeField] private CameraRig cameraRig;
     [SerializeField] private CameraMovement cameraMovement;
 
+    [SerializeField] private Shop shop;
+
     [Header("Tus paneles de letras")]
     [SerializeField] private GameObject consonantPanel;
     [SerializeField] private GameObject vowelPanel;
-    [SerializeField] private GameObject standButton;
 
     [Header("Panel de consonantes")]
     [SerializeField] private bool autoOpenConsonantPanel = false;
@@ -24,13 +25,12 @@ public class RoundController : MonoBehaviour
     [Header("Fin de ronda")]
     [SerializeField] private GameObject resultPanel;
     [SerializeField] private TMP_Text resultText;
-    [SerializeField] private Button continueButton;
     [SerializeField] private float resultDelay = 1f;
     [SerializeField] private bool startNextRoundAutomatically = true;
 
     [Header("Camara")]
     [SerializeField] private float wheelCameraDelay = 0.8f;
-    
+
     public UnityEvent OnConsonantChoiceReady;
     public UnityEvent OnContinueAfterWin;
     public UnityEvent OnContinueAfterLoss;
@@ -54,7 +54,7 @@ public class RoundController : MonoBehaviour
 
         boardView.OnRevealFinished.AddListener(HandleRevealFinished);
 
-        continueButton.onClick.AddListener(HandleContinue);
+        shop.Closed += HandleShopClosed;
     }
 
     private void OnDisable()
@@ -70,7 +70,7 @@ public class RoundController : MonoBehaviour
 
         boardView.OnRevealFinished.RemoveListener(HandleRevealFinished);
 
-        continueButton.onClick.RemoveListener(HandleContinue);
+        shop.Closed -= HandleShopClosed;
     }
 
     public void OpenVowelPanel()
@@ -148,7 +148,6 @@ public class RoundController : MonoBehaviour
 
         consonantPanel.SetActive(false);
         if (vowelPanel != null) vowelPanel.SetActive(false);
-        if (standButton != null) standButton.SetActive(false);
 
         RefreshUiMode();
     }
@@ -221,6 +220,8 @@ public class RoundController : MonoBehaviour
         RefreshUiMode();
     }
 
+    private void HandleShopClosed() => roundManager.StartRound();
+
     private void HandleContinue()
     {
         resultPanel.SetActive(false);
@@ -229,6 +230,9 @@ public class RoundController : MonoBehaviour
 
         if (lastResultWon) OnContinueAfterWin?.Invoke();
         else OnContinueAfterLoss?.Invoke();
+
+        if (!lastResultWon) shop.ResetRun();
+        else if (shop.TryOpenAfterWin()) return;
 
         if (startNextRoundAutomatically) roundManager.StartRound();
     }
@@ -253,7 +257,6 @@ public class RoundController : MonoBehaviour
 
         consonantOpen = true;
         consonantPanel.SetActive(true);
-        if (standButton != null) standButton.SetActive(roundManager.InStreak);
         RefreshUiMode();
     }
 
@@ -263,7 +266,6 @@ public class RoundController : MonoBehaviour
 
         consonantOpen = false;
         consonantPanel.SetActive(false);
-        if (standButton != null) standButton.SetActive(false);
         RefreshUiMode();
     }
 }

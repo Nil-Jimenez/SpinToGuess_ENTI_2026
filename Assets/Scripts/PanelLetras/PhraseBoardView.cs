@@ -19,6 +19,7 @@ public class PhraseBoardView : MonoBehaviour
 
     [Header("Revelado")]
     [SerializeField] private float revealDelay = 0.35f;
+    [SerializeField] private float startDelay = 0.35f;
     [SerializeField] private TMP_Text categoryLabel;
 
     public UnityEvent OnRevealFinished;
@@ -179,6 +180,8 @@ public class PhraseBoardView : MonoBehaviour
 
     private IEnumerator RevealRoutine()
     {
+        yield return new WaitForSeconds(startDelay);
+
         while (revealQueue.Count > 0)
         {
             int idx = revealQueue.Dequeue();

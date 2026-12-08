@@ -197,6 +197,8 @@ public class WheelController : MonoBehaviour
 
     public bool ReplaceRandomTile(WheelTile replacement)
     {
+
+
         if (replacement == null)
         {
             return false;

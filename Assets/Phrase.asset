@@ -15,7 +15,7 @@ MonoBehaviour:
   entries:
   - category: "Serie de televisi\xF3n de Pedro S\xE1nchez"
     text: Anotop At
-    difficulty: 0
+    difficulty: 1
   - category: En que destaca Choco Bom Games?
-    text: En esclavizar a sus empleados.
-    difficulty: 0
+    text: En esclavizar a sus empleados
+    difficulty: 2

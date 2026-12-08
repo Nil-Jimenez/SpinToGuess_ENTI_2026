@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bcabc5d9c08c48541a646cec6a0b93f1, type: 3}
+  m_Name: 50%
+  m_EditorClassIdentifier: Assembly-CSharp::Comodin
+  comodinName: 50/50
+  description: 
+  type: 0
+  price: 200
+  color: {r: 1, g: 0.1291963, b: 0, a: 1}
+  prizeTile: {fileID: 11400000, guid: 3a0a655e634c87b47a1f50e851f0824a, type: 2}
+  prizeSlots: 12
