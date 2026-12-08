@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Phrase
   m_EditorClassIdentifier: Assembly-CSharp::PhraseSet
   entries:
-  - category: hola
-    text: Tus muertos punto com
+  - category: "Serie de televisi\xF3n de Pedro S\xE1nchez"
+    text: Anotop At
+    difficulty: 0
+  - category: En que destaca Choco Bom Games?
+    text: En esclavizar a sus empleados.
     difficulty: 0

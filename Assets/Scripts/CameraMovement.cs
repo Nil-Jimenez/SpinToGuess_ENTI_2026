@@ -7,7 +7,7 @@ public class CameraMovement : MonoBehaviour
 {
     public bool firstPersonMode = false;
 
-    [Header("Cámara fija")]
+    [Header("Wheel Cam")]
     [SerializeField] private float maxYaw = 8f;
     [SerializeField] private float maxPitch = 5f;
 
