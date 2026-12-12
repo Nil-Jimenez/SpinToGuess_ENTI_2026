@@ -60,7 +60,7 @@ public class HUDController : MonoBehaviour
 
     private void UpdateMoney(int money) => moneyText.text = money + " €";
     private void UpdateSpins(int spins) => spinsText.text = spins.ToString();
-    private void ShowMessage(string msg)
+    public void ShowMessage(string msg)
     {
         if (messageRoutine != null) StopCoroutine(messageRoutine);
 

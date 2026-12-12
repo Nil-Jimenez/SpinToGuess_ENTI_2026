@@ -27,7 +27,6 @@ public partial class RoundManager : MonoBehaviour
     [SerializeField] private int insuranceSpins = 3;
     [SerializeField] private float extraSpinDelay = 1.2f;
 
-    [SerializeField] private GameObject winPanel;
 
     
     public RoundContext Context { get; private set; }
@@ -172,8 +171,7 @@ public partial class RoundManager : MonoBehaviour
             return false;
         }
 
-        Context.AddMoney(-CurrentVowelCost);
-        vowelPaid = true;
+        vowelPaid = true;   
         return true;
     }
 
@@ -182,12 +180,22 @@ public partial class RoundManager : MonoBehaviour
         if (!vowelPaid) return;
 
         vowelPaid = false;
-        Context.AddMoney(CurrentVowelCost);
-    }
 
+        if (!Board.HasHiddenConsonants)
+        {
+            Message?.Invoke("No quedan consonantes: pierdes la tirada");
+            FinishAction();
+        }
+    }
     public void BuyVowel(char letter)
     {
         if (!vowelPaid || CurrentState != State.ChoosingConsonant) return;
+
+        if (Context.RoundMoney < CurrentVowelCost)
+        {
+            Message?.Invoke("No tienes dinero");
+            return;
+        }
 
         int found = Board.Guess(letter);
         if (found == -1)
@@ -196,26 +204,9 @@ public partial class RoundManager : MonoBehaviour
             return;
         }
 
+        Context.AddMoney(-CurrentVowelCost);  
         vowelPaid = false;
         vowelsBought++;
-
-        if (found > 0)
-        {
-            Context.AddSpins(1);
-            Message?.Invoke("Vocal acertada! +1 tiro");
-        }
-        else
-        {
-            Message?.Invoke("Esa vocal no está");
-        }
-
-        FinishAction();
-        VowelPurchased?.Invoke();
-    }
-
-    public void BuyVowel(string letter)
-    {
-        if (!string.IsNullOrEmpty(letter)) BuyVowel(letter[0]);
     }
 
     public void SubmitSolution(string text)
@@ -236,7 +227,30 @@ public partial class RoundManager : MonoBehaviour
         FinishAction();
     }
 
+    private void EnterChoosing()
+    {
+        if (Board.HasHiddenConsonants)
+        {
+            CurrentState = State.ChoosingConsonant;
+            return;
+        }
 
+        bool canBuyVowel = !inStreak
+            && currentTile != null && currentTile.type == TileType.Value
+            && Board.HasHiddenVowels
+            && Context.RoundMoney >= CurrentVowelCost;
+
+        if (canBuyVowel)
+        {
+            Message?.Invoke("Solo quedan vocales: compra una");
+            CurrentState = State.ChoosingConsonant;
+            return;
+        }
+
+        Message?.Invoke("No puedes elegir letra: pierdes la tirada");
+        if (inStreak) CashStreak();
+        FinishAction();
+    }
     private void HandleSpinFinished(WheelTile tile)
     {
         if (activeComodin != null)
@@ -272,14 +286,14 @@ public partial class RoundManager : MonoBehaviour
             case TileType.X2:
             case TileType.DoubleOrHalf:
             case TileType.Balance:
-                CurrentState = State.ChoosingConsonant;
+                EnterChoosing();
                 break;
 
             case TileType.Block:
                 currentValue = wheel.SumTopValues(3) / 2;
                 if (doubleValues) currentValue *= 2;
                 Message?.Invoke($"Bloque: {currentValue} € por letra");
-                CurrentState = State.ChoosingConsonant;
+                EnterChoosing();
                 break;
 
             case TileType.Streak:
@@ -287,7 +301,7 @@ public partial class RoundManager : MonoBehaviour
                 streakStep = 0;
                 streakPending = 0;
                 Message?.Invoke("Racha: acierta para seguir o plántate");
-                CurrentState = State.ChoosingConsonant;
+                EnterChoosing();
                 break;
 
             case TileType.Bankrupt:
@@ -362,7 +376,7 @@ public partial class RoundManager : MonoBehaviour
             streakStep++;
             streakPending += value * found;
 
-            if (Board.IsSolved)
+            if (Board.IsSolved || !Board.HasHiddenConsonants)
             {
                 CashStreak();
                 FinishAction();
@@ -442,7 +456,6 @@ public partial class RoundManager : MonoBehaviour
             CurrentState = State.RoundOver;
             Context.AddMoney(Context.SpinsLeft * moneyPerLeftoverSpin);
             RoundWon?.Invoke(Context.RoundMoney);
-            winPanel.SetActive(true);
             return;
         }
 

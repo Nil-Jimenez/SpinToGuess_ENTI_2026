@@ -34,4 +34,9 @@ public class Interactable : MonoBehaviour
         if (outline != null)
         outline.enabled = true;
     }
+    public void AddListener(UnityAction action)
+    {
+        if (onInteraction == null) onInteraction = new UnityEvent();
+        onInteraction.AddListener(action);
+    }
 }

@@ -26,6 +26,8 @@ public class Shop : MonoBehaviour
 
     private Coroutine messageRoutine;
     public event Action Closed;
+    public event Action Opened;
+    public event Action Restocked;
     public bool IsOpen { get; private set; }
 
     private int wins;
@@ -71,6 +73,9 @@ public class Shop : MonoBehaviour
         RefreshTexts();
         cameraMovement.onGame();
         cameraMovement.SetFirstPerson(true);
+
+        Debug.Log("Shop: Open ejecutado");   
+        Opened?.Invoke();                   
     }
 
     public void Close()

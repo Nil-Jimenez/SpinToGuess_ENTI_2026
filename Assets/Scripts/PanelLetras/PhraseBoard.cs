@@ -9,7 +9,10 @@ public class PhraseBoard
     public int Length => keys.Length;
     public bool IsSolved { get; private set; }
     public int HiddenLetterCount { get; private set; }
+    public bool HasHiddenConsonants => HasHidden(false);
+    public bool HasHiddenVowels => HasHidden(true);
 
+  
     public event Action<int> LetterRevealed;
     public event Action Solved;
 
@@ -49,6 +52,18 @@ public class PhraseBoard
 
     public bool WasGuessed(char letter) => guessed.Contains(Normalize(letter));
 
+    private bool HasHidden(bool vowels)
+    {
+        for (int i = 0; i < keys.Length; i++)
+        {
+            if (keys[i] != '\0' && !revealed[i] && IsVowel(keys[i]) == vowels)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
     public bool IsLetterShown(char letter)
     {
         char key = Normalize(letter);

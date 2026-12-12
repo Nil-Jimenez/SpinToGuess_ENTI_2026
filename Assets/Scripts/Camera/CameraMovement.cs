@@ -25,6 +25,7 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float gravity = -20f;
     [SerializeField] private bool restoreFixedPoseOnExit = true;
     [SerializeField] private GameObject crosshair;
+    [SerializeField] private float jumpForce = 8f;
 
     public bool canMove;
     public Vector3 LookDirection;
@@ -41,6 +42,7 @@ public class CameraMovement : MonoBehaviour
     private Quaternion savedBodyRotation;
 
     private InputSystem_Actions inputActions;
+    private bool jumpRequested;
 
     private void Awake()
     {
@@ -51,12 +53,21 @@ public class CameraMovement : MonoBehaviour
     {
         inputActions.Player.Look.Enable();
         inputActions.Player.Move.Enable();
+        inputActions.Player.Jump.Enable(); 
+        inputActions.Player.Jump.performed += OnJumpPerformed; 
     }
 
     private void OnDisable()
     {
         inputActions.Player.Look.Disable();
         inputActions.Player.Move.Disable();
+        inputActions.Player.Jump.Disable();
+        inputActions.Player.Jump.performed -= OnJumpPerformed; 
+    }
+
+    private void OnJumpPerformed(InputAction.CallbackContext ctx)
+    {
+        jumpRequested = true;
     }
 
     void Start()
@@ -165,7 +176,21 @@ public class CameraMovement : MonoBehaviour
 
         if (characterController != null)
         {
-            if (characterController.isGrounded && verticalVelocity < 0f) verticalVelocity = -2f;
+            if (characterController.isGrounded)
+            {
+                if (verticalVelocity < 0f) verticalVelocity = -2f;
+
+                if (jumpRequested)
+                {
+                    verticalVelocity = jumpForce;
+                    jumpRequested = false;
+                }
+            }
+            else
+            {
+                jumpRequested = false;
+            }
+
             verticalVelocity += gravity * dt;
             move.y = verticalVelocity;
             characterController.Move(move * dt);

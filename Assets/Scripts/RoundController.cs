@@ -12,6 +12,7 @@ public class RoundController : MonoBehaviour
     [SerializeField] private WheelSpinInput wheelInput;
     [SerializeField] private CameraRig cameraRig;
     [SerializeField] private CameraMovement cameraMovement;
+    [SerializeField] private HUDController hud;
 
     [SerializeField] private Shop shop;
 
@@ -24,12 +25,17 @@ public class RoundController : MonoBehaviour
 
     [Header("Fin de ronda")]
     [SerializeField] private GameObject resultPanel;
-    [SerializeField] private TMP_Text resultText;
     [SerializeField] private float resultDelay = 1f;
     [SerializeField] private bool startNextRoundAutomatically = true;
 
     [Header("Camara")]
     [SerializeField] private float wheelCameraDelay = 0.8f;
+
+    [Header("Resolver frase")]
+    [SerializeField] private GameObject solvePanel;
+    [SerializeField] private TMP_InputField solutionInput;
+
+    private bool solveOpen;
 
     public UnityEvent OnConsonantChoiceReady;
     public UnityEvent OnContinueAfterWin;
@@ -117,6 +123,7 @@ public class RoundController : MonoBehaviour
         switch (state)
         {
             case RoundManager.State.Spinning:
+                CloseSolvePanel();
                 StartCoroutine(GoToWheelAfterDelay());
                 break;
 
@@ -148,7 +155,8 @@ public class RoundController : MonoBehaviour
 
         consonantPanel.SetActive(false);
         if (vowelPanel != null) vowelPanel.SetActive(false);
-
+        solveOpen = false;
+        if (solvePanel != null) solvePanel.SetActive(false);
         RefreshUiMode();
     }
 
@@ -214,14 +222,46 @@ public class RoundController : MonoBehaviour
         yield return new WaitForSeconds(resultDelay);
 
         lastResultWon = won;
-        resultText.text = text;
+        hud.ShowMessage(text);
         resultPanel.SetActive(true);
         resultOpen = true;
         RefreshUiMode();
     }
 
+
+
     private void HandleShopClosed() => roundManager.StartRound();
 
+    public void OpenSolvePanel()
+    {
+        if (solveOpen || solvePanel == null) return;
+
+        if (roundManager.CurrentState != RoundManager.State.WaitingAction) return;
+
+        solveOpen = true;
+        solvePanel.SetActive(true);
+        solutionInput.text = "";
+        solutionInput.ActivateInputField();
+        RefreshUiMode();
+    }
+
+    public void CloseSolvePanel()
+    {
+        if (!solveOpen) return;
+
+        solveOpen = false;
+        solvePanel.SetActive(false);
+        RefreshUiMode();
+    }
+
+    public void SubmitSolution()
+    {
+        if (!solveOpen) return;
+
+        roundManager.SubmitSolution(solutionInput.text);
+        solutionInput.text = "";
+        solutionInput.ActivateInputField();
+    }
     private void HandleContinue()
     {
         resultPanel.SetActive(false);
@@ -237,9 +277,10 @@ public class RoundController : MonoBehaviour
         if (startNextRoundAutomatically) roundManager.StartRound();
     }
 
+
     private void RefreshUiMode()
     {
-        bool value = consonantOpen || vowelOpen || resultOpen;
+        bool value = consonantOpen || vowelOpen || resultOpen || solveOpen;
         if (uiMode == value) return;
 
         uiMode = value;

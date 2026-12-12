@@ -12,7 +12,7 @@ public class WheelTile : ScriptableObject
     public TileType type = TileType.Value;
     public int points;
     public int multiplier = 1;
-
+    [Min(0)] public int shopPrice = 100;
     [Min(0.1f)] public float slotSize = 1f;
 
     public GameObject tileVisualPrefab;
