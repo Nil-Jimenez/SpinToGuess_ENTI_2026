@@ -16,6 +16,7 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private float deadZone = 0.05f;
 
     [SerializeField] private CursorLockMode cursorMode = CursorLockMode.Confined;
+    [SerializeField] private GameObject panel;
 
     [Header("First person")]
     [SerializeField] private Transform playerBody;
@@ -266,5 +267,6 @@ public class CameraMovement : MonoBehaviour
 
         Cursor.visible = true;
         ResetXrotation();
+        panel.SetActive(false);
     }
 }

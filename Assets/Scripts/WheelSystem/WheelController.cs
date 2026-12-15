@@ -105,7 +105,7 @@ public class WheelController : MonoBehaviour
         float angle = i * anglePerSlot;
         WheelTile tile = slots[i].tile;
 
-        if (tile != null && tile.slotSize < 1f)
+        if (tile != null && !Mathf.Approximately(tile.slotSize, 1f))
         {
             float offset = (anglePerSlot - anglePerSlot * tile.slotSize) * 0.5f;
             angle += (slots[i].halfSide == HalfSide.First ? -1f : 1f) * offset;
@@ -141,6 +141,8 @@ public class WheelController : MonoBehaviour
         obj.transform.localPosition = new Vector3(0f, tileHeight, 0f);
         obj.transform.localRotation = Quaternion.Euler(0f, angle, 0f);
         tileObjects[index] = obj;
+        Outline outline = obj.GetComponentInChildren<Outline>();
+        if (outline != null) outline.enabled = false;
     }
 
     public void SetTile(int index, WheelTile tile, HalfSide side = HalfSide.First)

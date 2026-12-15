@@ -12,9 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2ea4056dd11e1046ac67d4146b345a1, type: 3}
   m_Name: "75\u20AC"
   m_EditorClassIdentifier: Assembly-CSharp::WheelTile
-  tileName: "75\u20AC"
+  tileName: "Valor 75\u20AC"
+  description: "Elige consonante, si aciertas ganas 75\u20AC por letra"
   type: 0
   points: 75
   multiplier: 1
+  shopPrice: 100
   slotSize: 1
   tileVisualPrefab: {fileID: 8225626178119711091, guid: 51611a1054713b64d83a686faa4d5fa8, type: 3}

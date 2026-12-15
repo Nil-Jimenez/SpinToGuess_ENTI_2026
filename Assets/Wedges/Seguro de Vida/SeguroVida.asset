@@ -12,9 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2ea4056dd11e1046ac67d4146b345a1, type: 3}
   m_Name: SeguroVida
   m_EditorClassIdentifier: Assembly-CSharp::WheelTile
-  tileName: Insurance
-  type: 7
+  tileName: Seguro de Vida
+  description: "Si hay una Bancarrota se bloquea por 3 tiradas (si te toca salta
+    a la\r\nsiguiente), si no la hay el seguro te cobra 100\u20AC de tu bote."
+  type: 6
   points: 0
   multiplier: 1
+  shopPrice: 100
   slotSize: 1
   tileVisualPrefab: {fileID: 8225626178119711091, guid: a01bca22a6045894582851200b80bfa3, type: 3}

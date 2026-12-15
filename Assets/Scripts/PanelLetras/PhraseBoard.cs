@@ -199,6 +199,7 @@ public class PhraseBoard
         revealed[i] = true;
         HiddenLetterCount--;
         LetterRevealed?.Invoke(i);
+
     }
 
     private void CheckSolved()

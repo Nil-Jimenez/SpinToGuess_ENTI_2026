@@ -66,6 +66,11 @@ public class WheelFlapper : MonoBehaviour
 
         if (touchingNow)
         {
+            if (!touchingPin)
+            {
+                PlayTick();
+            }
+
             float brake = Mathf.SmoothStep(0.25f, 1f, spinProgress01);
             float t = Mathf.InverseLerp(-contactHalfAngle, contactHalfAngle, distToPointer);
             float pushed = Mathf.Lerp(restAngle, maxBendAngle * brake, t);
@@ -83,7 +88,6 @@ public class WheelFlapper : MonoBehaviour
         else if (touchingPin)
         {
             velocity = Mathf.Min(velocity, -140f);
-            PlayTick();
         }
 
         touchingPin = touchingNow;
@@ -93,6 +97,7 @@ public class WheelFlapper : MonoBehaviour
     private void ApplyAngle()
     {
         float maxBackSwing = Mathf.Abs(maxBendAngle) * 0.35f;
+
         angle = Mathf.Clamp(
             angle,
             maxBendAngle * 1.15f,

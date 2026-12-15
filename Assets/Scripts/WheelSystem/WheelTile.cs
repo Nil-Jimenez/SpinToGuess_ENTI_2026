@@ -2,13 +2,14 @@ using UnityEngine;
 
 public enum TileType
 {
-    Value, Bankrupt, LoseTurn, X2, DoubleOrHalf, Balance, Block, Insurance, ExtraSpin, Streak, LuckyVowel    
+    Value, Bankrupt, LoseTurn, DoubleOrHalf, Balance, Block, Insurance, ExtraSpin, Streak, LuckyVowel    
 }
 
 [CreateAssetMenu(menuName = "SpinToGuess/Wheel Tile")]
 public class WheelTile : ScriptableObject
 {
     public string tileName;
+    [TextArea] public string description;
     public TileType type = TileType.Value;
     public int points;
     public int multiplier = 1;
@@ -16,6 +17,12 @@ public class WheelTile : ScriptableObject
     [Min(0.1f)] public float slotSize = 1f;
 
     public GameObject tileVisualPrefab;
+
+    public string Describe(int value)
+    {
+        if (string.IsNullOrEmpty(description)) return tileName;
+        return $"{tileName}\n{description.Replace("{value}", value.ToString())}";
+    }
 }
 
 public enum HalfSide
@@ -29,3 +36,4 @@ public class WheelSlot
     public WheelTile tile;                    
     public HalfSide halfSide = HalfSide.First; 
 }
+

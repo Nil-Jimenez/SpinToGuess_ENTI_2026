@@ -41,10 +41,11 @@ public class PhraseCell : MonoBehaviour
         }
 
         float half = flipDuration * 0.5f;
+
         yield return Turn(0f, 90f, half);
         SetVisible(true);
         yield return Turn(-90f, 0f, half);
-    }
+    }   
 
     private IEnumerator Turn(float from, float to, float duration)
     {
@@ -54,11 +55,15 @@ public class PhraseCell : MonoBehaviour
         {
             t += Time.deltaTime;
             float angle = Mathf.Lerp(from, to, t / duration);
-            transform.localRotation = baseRotation * Quaternion.Euler(angle, 0f, 0f);
+
+            transform.localRotation =
+                baseRotation * Quaternion.Euler(0f, angle, 0f);
+
             yield return null;
         }
 
-        transform.localRotation = baseRotation * Quaternion.Euler(to, 0f, 0f);
+        transform.localRotation =
+            baseRotation * Quaternion.Euler(0f, to, 0f);
     }
 
     private void SetVisible(bool letterVisible)

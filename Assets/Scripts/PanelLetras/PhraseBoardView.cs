@@ -14,7 +14,6 @@ public class PhraseBoardView : MonoBehaviour
 
     [Header("Prefabs")]
     [SerializeField] private PhraseCell cellPrefab;
-    [Tooltip("Casilla apagada para los huecos sin letra (opcional)")]
     [SerializeField] private GameObject emptyCellPrefab;
 
     [Header("Revelado")]
@@ -44,16 +43,30 @@ public class PhraseBoardView : MonoBehaviour
         }
 
         cellByIndex = new PhraseCell[board.Length];
-        var used = new bool[rows * 2 + 64, columns];
 
-        List<List<Vector2Int>> lines = BuildLines(board.Original);
+        
+        int firstRow = 0;
+        List<List<Vector2Int>> lines = BuildLines(board.Original, firstRow);
+
+        for (int i = 0; i < 3; i++)
+        {
+            int centered = Mathf.Max(0, (rows - lines.Count) / 2);
+
+            if (centered == firstRow)
+            {
+                break;
+            }
+
+            firstRow = centered;
+            lines = BuildLines(board.Original, firstRow);
+        }
 
         if (lines.Count > rows)
         {
             Debug.LogWarning($"La frase necesita {lines.Count} filas pero el panel solo tiene {rows}.");
         }
 
-        int firstRow = Mathf.Max(0, (rows - lines.Count) / 2);
+        var used = new bool[Mathf.Max(rows, firstRow + lines.Count), columns];
 
         for (int l = 0; l < lines.Count; l++)
         {
@@ -65,7 +78,8 @@ public class PhraseBoardView : MonoBehaviour
                 totalChars += w.y;
             }
 
-            int col = Mathf.Max(0, (columns - totalChars) / 2);
+            int offset = IsEdgeRow(row) ? 1 : 0;
+            int col = offset + Mathf.Max(0, (RowCapacity(row) - totalChars) / 2);
 
             foreach (var word in lines[l])
             {
@@ -79,11 +93,7 @@ public class PhraseBoardView : MonoBehaviour
 
                     cellByIndex[idx] = cell;
                     spawned.Add(cell.gameObject);
-
-                    if (row < used.GetLength(0))
-                    {
-                        used[row, col] = true;
-                    }
+                    used[row, col] = true;
 
                     col++;
                 }
@@ -92,13 +102,14 @@ public class PhraseBoardView : MonoBehaviour
             }
         }
 
+        // Rellena con casillas verdes vacías todo lo que sea parte del panel y no tenga letra
         if (emptyCellPrefab != null)
         {
             for (int r = 0; r < rows; r++)
             {
                 for (int c = 0; c < columns; c++)
                 {
-                    if (used[r, c])
+                    if (!IsValidCell(r, c) || used[r, c])
                     {
                         continue;
                     }
@@ -111,7 +122,7 @@ public class PhraseBoardView : MonoBehaviour
         }
     }
 
-    private List<List<Vector2Int>> BuildLines(string text)
+    private List<List<Vector2Int>> BuildLines(string text, int firstRow)
     {
         var lines = new List<List<Vector2Int>>();
         var current = new List<Vector2Int>();
@@ -120,7 +131,8 @@ public class PhraseBoardView : MonoBehaviour
 
         while (i < text.Length)
         {
-            while (i < text.Length && text[i] == ' ')
+            // Saltar espacios (pero no los saltos de línea)
+            while (i < text.Length && (text[i] == ' ' || text[i] == '\r'))
             {
                 i++;
             }
@@ -130,17 +142,27 @@ public class PhraseBoardView : MonoBehaviour
                 break;
             }
 
+            if (text[i] == '\n')
+            {
+                lines.Add(current);
+                current = new List<Vector2Int>();
+                currentLength = 0;
+                i++;
+                continue;
+            }
+
             int start = i;
 
-            while (i < text.Length && text[i] != ' ')
+            while (i < text.Length && text[i] != ' ' && text[i] != '\n' && text[i] != '\r')
             {
                 i++;
             }
 
             int length = i - start;
             int needed = current.Count == 0 ? length : currentLength + 1 + length;
+            int capacity = RowCapacity(firstRow + lines.Count);
 
-            if (current.Count > 0 && needed > columns)
+            if (current.Count > 0 && needed > capacity)
             {
                 lines.Add(current);
                 current = new List<Vector2Int>();
@@ -222,6 +244,26 @@ public class PhraseBoardView : MonoBehaviour
         }
 
         spawned.Clear();
+    }
+
+    private bool IsEdgeRow(int row)
+    {
+        return rows >= 3 && (row == 0 || row == rows - 1);
+    }
+
+    private bool IsValidCell(int row, int col)
+    {
+        if (IsEdgeRow(row))
+        {
+            return col > 0 && col < columns - 1;
+        }
+
+        return true;
+    }
+
+    private int RowCapacity(int row)
+    {
+        return IsEdgeRow(row) ? columns - 2 : columns;
     }
 
     private void OnDestroy()

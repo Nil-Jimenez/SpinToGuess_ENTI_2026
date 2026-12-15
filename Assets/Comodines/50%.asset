@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: 50%
   m_EditorClassIdentifier: Assembly-CSharp::Comodin
   comodinName: 50/50
-  description: 
+  description: la ruleta se convierte en 50% bancarrota y 50% X2 el bote actual
   type: 0
   price: 200
   color: {r: 1, g: 0.1291963, b: 0, a: 1}

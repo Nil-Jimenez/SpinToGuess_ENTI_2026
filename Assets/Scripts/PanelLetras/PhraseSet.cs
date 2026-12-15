@@ -40,4 +40,19 @@ public class PhraseSet : ScriptableObject
 
         return chosen;
     }
+
+    [System.Serializable]
+    public class RoundSettings
+    {
+        [Range(1, 5)] public int difficulty = 1;
+        [Min(1)] public int spins = 6;
+    }
+
+    public List<RoundSettings> rounds = new List<RoundSettings>();
+
+    public RoundSettings GetRound(int index)
+    {
+        if (rounds.Count == 0) return null;
+        return rounds[Mathf.Clamp(index, 0, rounds.Count - 1)];
+    }
 }
