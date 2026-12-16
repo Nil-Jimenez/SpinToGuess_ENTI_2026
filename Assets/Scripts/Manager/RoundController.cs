@@ -36,6 +36,8 @@ public class RoundController : MonoBehaviour
     [SerializeField] private GameObject solvePanel;
     [SerializeField] private TMP_InputField solutionInput;
 
+    [SerializeField] private TMP_Text resultText;
+
     private bool solveOpen;
 
     public UnityEvent OnConsonantChoiceReady;
@@ -211,12 +213,19 @@ public class RoundController : MonoBehaviour
 
     private void HandleRoundWon(int money)
     {
-        StartCoroutine(ShowResult($"¡Ronda superada!\n+{money} €", true));
+        int leftoverSpins = roundManager.LastLeftoverSpins;
+        int extraMoney = roundManager.LastLeftoverBonus;
+
+        string message =
+            $"Te han sobrado {leftoverSpins} giros\n" +
+            $"Te llevas {extraMoney} € de dinero extra";
+
+        StartCoroutine(ShowResult(message, true));
     }
 
     private void HandleRoundLost()
     {
-        StartCoroutine(ShowResult("Te has quedado sin tiros", false));
+        StartCoroutine(ShowResult("Te has quedado sin giros", false));
     }
 
     private IEnumerator ShowResult(string text, bool won)
@@ -225,7 +234,12 @@ public class RoundController : MonoBehaviour
         yield return new WaitForSeconds(resultDelay);
 
         lastResultWon = won;
-        hud.ShowMessage(text);
+
+        if (resultText != null)
+        {
+            resultText.text = text;
+        }
+
         resultPanel.SetActive(true);
         resultOpen = true;
         RefreshUiMode();
@@ -240,6 +254,11 @@ public class RoundController : MonoBehaviour
         if (solveOpen || solvePanel == null) return;
 
         if (roundManager.CurrentState != RoundManager.State.WaitingAction) return;
+        if (roundManager.SolveLocked)
+        {
+            hud.ShowMessage("Has fallado: gira la ruleta antes de volver a intentarlo");
+            return;
+        }
 
         solveOpen = true;
         solvePanel.SetActive(true);
@@ -263,7 +282,9 @@ public class RoundController : MonoBehaviour
 
         roundManager.SubmitSolution(solutionInput.text);
         solutionInput.text = "";
-        solutionInput.ActivateInputField();
+
+        if (roundManager.SolveLocked) CloseSolvePanel();            
+        else if (solveOpen) solutionInput.ActivateInputField();     
     }
 
     private void RefreshUiMode()

@@ -79,6 +79,11 @@ public partial class RoundManager : MonoBehaviour
     private int roundIndex;
 
     public int RoundNumber => roundIndex + 1;
+    private bool solveLocked;
+    public bool SolveLocked => solveLocked;
+
+    public int LastLeftoverSpins { get; private set; }
+    public int LastLeftoverBonus { get; private set; }
 
     private string tileInfo = "";
 
@@ -112,6 +117,7 @@ public partial class RoundManager : MonoBehaviour
         inStreak = false;
         streakPending = 0;
         doubleValues = false;
+        solveLocked = false;
         comodinInsuranceLeft = 0;
         activeComodin = null;
 
@@ -168,7 +174,7 @@ public partial class RoundManager : MonoBehaviour
     public void RequestSpin(float power)
     {
         if (CurrentState != State.WaitingAction || !Context.HasSpins) return;
-
+        solveLocked = false;
         if (activeComodin == null) 
         {
             Context.UseSpin();
@@ -283,7 +289,7 @@ public partial class RoundManager : MonoBehaviour
         if (found > 0)
         {
             Context.AddSpins(1);
-            Message?.Invoke("Vocal acertada! +1 tiro");
+            Message?.Invoke("Vocal acertada! +1 giro");
         }
         else
         {
@@ -301,18 +307,26 @@ public partial class RoundManager : MonoBehaviour
 
     public void SubmitSolution(string text)
     {
-        if (CurrentState != State.WaitingAction) return;
+        if (CurrentState != State.WaitingAction || solveLocked) return;
+
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            Message?.Invoke("Escribe la frase");
+            return;
+        }
 
         if (Board.TrySolve(text))
         {
             FlashVerde();
             FinishAction();
+            return;
         }
-        else
-        {
-            Message?.Invoke("Incorrecto");
-            FlashRojo();
-        }
+
+        Message?.Invoke("Incorrecto: pierdes un giro");
+        FlashRojo();
+        Context.UseSpin();
+        solveLocked = true;
+        FinishAction();   
     }
 
     public void StandStreak()
@@ -595,9 +609,14 @@ public partial class RoundManager : MonoBehaviour
         if (Board.IsSolved)
         {
             CurrentState = State.RoundOver;
-            Context.AddMoney(Context.SpinsLeft * moneyPerLeftoverSpin);
+
+            LastLeftoverSpins = Context.SpinsLeft;
+            LastLeftoverBonus = LastLeftoverSpins * moneyPerLeftoverSpin;
+
+            Context.AddMoney(LastLeftoverBonus);
+
             RoundWon?.Invoke(Context.RoundMoney);
-            roundIndex++;         
+            roundIndex++;
             return;
         }
 

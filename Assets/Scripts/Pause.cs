@@ -48,6 +48,7 @@ public class Pause : MonoBehaviour
         isPaused = true;
         Time.timeScale = 0f;
         pauseMenuUI.SetActive(true);
+        if(cameraMovement != null)
         cameraMovement.OnPause();
     }
 
@@ -59,6 +60,7 @@ public class Pause : MonoBehaviour
         Time.timeScale = 1f;
         pauseMenuUI.SetActive(false);
         Options.SetActive(false);
+        if(cameraMovement != null)
         cameraMovement.OnResume();
     }
 
