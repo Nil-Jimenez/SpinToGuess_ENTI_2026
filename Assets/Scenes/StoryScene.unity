@@ -2954,6 +2954,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e43d9c046a54a4f4c91f6ef31438ee41, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1203393584}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e43d9c046a54a4f4c91f6ef31438ee41, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1203393585}
   m_SourcePrefab: {fileID: 100100000, guid: e43d9c046a54a4f4c91f6ef31438ee41, type: 3}
 --- !u!1 &1203393576 stripped
 GameObject:
@@ -2976,14 +2979,14 @@ MonoBehaviour:
   onInteraction:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 392350971}
-        m_TargetAssemblyTypeName: StoryScene, Assembly-CSharp
-        m_MethodName: StartGame
-        m_Mode: 1
+      - m_Target: {fileID: 1203393585}
+        m_TargetAssemblyTypeName: CanviarEscena, Assembly-CSharp
+        m_MethodName: CambioEscena
+        m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
+          m_IntArgument: 2
           m_FloatArgument: 0
           m_StringArgument: 
           m_BoolArgument: 0
@@ -3126,6 +3129,18 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: -5227114353745133182, guid: e43d9c046a54a4f4c91f6ef31438ee41, type: 3}
+--- !u!114 &1203393585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1203393576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a553b8c6756371a47b511991848aea5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CanviarEscena
 --- !u!1 &1260482354
 GameObject:
   m_ObjectHideFlags: 0

@@ -27,13 +27,14 @@ public class WheelTile : ScriptableObject
 
 public enum HalfSide
 {
-    First, Second 
+    First, Second
 }
 
 [System.Serializable]
 public class WheelSlot
 {
-    public WheelTile tile;                    
-    public HalfSide halfSide = HalfSide.First; 
-}
+    public WheelTile tile;
+    public HalfSide halfSide = HalfSide.First;
 
+    public WheelTile extraTile;
+}

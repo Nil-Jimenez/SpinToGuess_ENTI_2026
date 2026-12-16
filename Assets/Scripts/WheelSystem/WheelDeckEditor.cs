@@ -4,9 +4,18 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
-
 public class WheelDeckEditor : MonoBehaviour
 {
+    // Una posición seleccionable de la ruleta vertical: un gajo colocado o una mitad libre
+    private struct Spot
+    {
+        public int slot;
+        public bool extra;
+        public HalfSide side;
+        public bool empty;
+        public bool fullSlot;   // hueco vacío de tamaño 1 (hueco entero libre)
+    }
+
     [Header("Referencias")]
     [SerializeField] private WheelController wheel;
     [SerializeField] private PlayerInventory inventory;
@@ -16,6 +25,11 @@ public class WheelDeckEditor : MonoBehaviour
     [Header("Ruleta vertical")]
     [SerializeField] private Transform previewRoot;
     [SerializeField] private float selectedLift = 0.15f;
+    [Header("Huecos libres (solo en la tienda)")]
+    [Tooltip("Gajo 'vacío' de tamaño 1. Se muestra en los huecos enteros libres. Si está vacío, un hueco libre se muestra como dos mitades")]
+    [SerializeField] private WheelTile emptyFullTile;
+    [Tooltip("Gajo 'vacío' de tamaño 0.5. Se muestra en cada mitad libre")]
+    [SerializeField] private WheelTile emptyHalfTile;
 
     [Header("Gajos en venta")]
     [SerializeField] private List<WheelTile> tilePool;
@@ -32,22 +46,27 @@ public class WheelDeckEditor : MonoBehaviour
     [SerializeField] private int restockCostIncrease = 25;
     [SerializeField] private TMP_Text restockCostText;
 
-    private GameObject[] slotObjects = new GameObject[0];
+    private readonly List<GameObject> previewObjects = new List<GameObject>();
+    private readonly List<Spot> previewSpots = new List<Spot>();
     private GameObject[] offerObjects = new GameObject[0];
     private WheelTile[] offers = new WheelTile[0];
     private WheelTile[] starterTiles;
     private HalfSide[] starterSides;
-    private int selectedSlot = -1;
+    private WheelTile[] starterExtras;
+    private int selectedSpot = -1;
     private int selectedOffer = -1;
+    private bool warnedMissingEmpty;
     private Coroutine messageRoutine;
     private readonly List<Transform> anchors = new List<Transform>();
 
     private int currentRestockCost;
+
     private void Start()
     {
         int n = wheel.slots.Length;
         starterTiles = new WheelTile[n];
         starterSides = new HalfSide[n];
+        starterExtras = new WheelTile[n];
 
         currentRestockCost = restockBaseCost;
         UpdateRestockCostText();
@@ -57,6 +76,7 @@ public class WheelDeckEditor : MonoBehaviour
         {
             starterTiles[i] = wheel.slots[i].tile;
             starterSides[i] = wheel.slots[i].halfSide;
+            starterExtras[i] = wheel.slots[i].extraTile;
         }
     }
 
@@ -85,25 +105,15 @@ public class WheelDeckEditor : MonoBehaviour
         Debug.Log("DeckEditor: tienda abierta");
         wheel.RestoreLayout();
 
-        slotObjects = new GameObject[wheel.slots.Length];
-        for (int i = 0; i < slotObjects.Length; i++) BuildSlot(i);
-
-        int created = 0;
-        foreach (var o in slotObjects) if (o != null) created++;
-        Debug.Log($"DeckEditor: {created} gajos creados en {previewRoot.name}");
+        RebuildPreview();
+        Debug.Log($"DeckEditor: {previewSpots.Count} posiciones creadas en {previewRoot.name}");
 
         RollOffers();
     }
 
     private void HandleClosed()
     {
-        foreach (var o in slotObjects)
-        {
-            if (o != null)
-            {
-                Destroy(o);
-            }
-        }
+        ClearPreview();
 
         foreach (var o in offerObjects)
         {
@@ -113,9 +123,8 @@ public class WheelDeckEditor : MonoBehaviour
             }
         }
 
-        slotObjects = new GameObject[0];
         offerObjects = new GameObject[0];
-        selectedSlot = selectedOffer = -1;
+        selectedSpot = selectedOffer = -1;
 
         HideMessage();
     }
@@ -126,8 +135,10 @@ public class WheelDeckEditor : MonoBehaviour
 
         for (int i = 0; i < starterTiles.Length; i++)
         {
-            if (wheel.slots[i].tile != starterTiles[i] || wheel.slots[i].halfSide != starterSides[i])
-                wheel.SetTile(i, starterTiles[i], starterSides[i]);
+            WheelSlot s = wheel.slots[i];
+
+            if (s.tile != starterTiles[i] || s.halfSide != starterSides[i] || s.extraTile != starterExtras[i])
+                wheel.SetSlot(i, starterTiles[i], starterSides[i], starterExtras[i]);
         }
     }
 
@@ -151,94 +162,145 @@ public class WheelDeckEditor : MonoBehaviour
             restockCostText.text = $"Reponer: {currentRestockCost} €";
     }
 
+    // ---------- Ruleta vertical ----------
 
-
-    private void BuildSlot(int i)
+    private void ClearPreview()
     {
-        if (slotObjects[i] != null) Destroy(slotObjects[i]);
-        slotObjects[i] = null;
+        foreach (var o in previewObjects)
+        {
+            if (o != null) Destroy(o);
+        }
 
-        WheelTile tile = wheel.slots[i].tile;
+        previewObjects.Clear();
+        previewSpots.Clear();
+    }
+
+    private void RebuildPreview()
+    {
+        ClearPreview();
+        selectedSpot = -1;
+
+        for (int i = 0; i < wheel.slots.Length; i++)
+        {
+            WheelSlot slot = wheel.slots[i];
+
+            AddPlaced(i, false, slot.tile, slot.halfSide);
+            AddPlaced(i, true, slot.extraTile, WheelController.Opposite(slot.halfSide));
+
+            AddFreeSpots(i);
+        }
+
+        UpdateLift();
+    }
+
+    private void AddPlaced(int slot, bool extra, WheelTile tile, HalfSide side)
+    {
         if (tile == null || tile.tileVisualPrefab == null) return;
 
         GameObject obj = Instantiate(tile.tileVisualPrefab, previewRoot);
         obj.transform.localPosition = Vector3.zero;
-        obj.transform.localRotation = Quaternion.Euler(0f, SlotAngle(i), 0f);
-        slotObjects[i] = obj;
+        obj.transform.localRotation = Quaternion.Euler(0f, wheel.TileCenterAngle(slot, tile, side), 0f);
 
-        int index = i;
-        MakePickable(obj, $"Quitar {tile.tileName}", () => PickSlot(index));
-        UpdateLift();
+        int id = previewSpots.Count;
+        previewObjects.Add(obj);
+        previewSpots.Add(new Spot { slot = slot, extra = extra, side = side, empty = false });
+
+        MakePickable(obj, $"Quitar {tile.tileName}", () => PickSpot(id));
     }
 
-    private float SlotAngle(int i)
+    /// Detecta el espacio libre de un hueco (entero = 1, o mitad = 0.5)
+    /// y le pone el gajo "vacío" del tamaño que toca para poder seleccionarlo.
+    private void AddFreeSpots(int i)
     {
-        float per = 360f / wheel.slots.Length;
-        float angle = i * per;
         WheelSlot slot = wheel.slots[i];
-
-        if (slot.tile != null && !Mathf.Approximately(slot.tile.slotSize, 1f))
-        {
-            float offset = (per - per * slot.tile.slotSize) * 0.5f;
-            angle += (slot.halfSide == HalfSide.First ? -1f : 1f) * offset;
-        }
-
-        return angle;
-    }
-
-    private float CenterAngle(int i, WheelTile tile, HalfSide side)
-    {
         float per = 360f / wheel.slots.Length;
-        float angle = i * per;
 
-        if (!Mathf.Approximately(tile.slotSize, 1f))
+        if (slot.tile == null)
         {
-            float offset = (per - per * tile.slotSize) * 0.5f;
-            angle += (side == HalfSide.First ? -1f : 1f) * offset;
-        }
+            if (emptyFullTile != null &&
+                wheel.CanPlaceArc(wheel.TileCenterAngle(i, emptyFullTile, HalfSide.First), per * emptyFullTile.slotSize))
+            {
+                AddEmpty(i, HalfSide.First, emptyFullTile, true);
+                return;
+            }
 
-        return angle;
+            AddHalfIfFree(i, HalfSide.First);
+            AddHalfIfFree(i, HalfSide.Second);
+        }
+        else if (WheelController.IsHalf(slot.tile) && slot.extraTile == null)
+        {
+            AddHalfIfFree(i, WheelController.Opposite(slot.halfSide));
+        }
     }
 
-    private bool Fits(int slot, WheelTile add, HalfSide side)
+    private void AddHalfIfFree(int i, HalfSide side)
     {
+        if (emptyHalfTile == null)
+        {
+            if (!warnedMissingEmpty)
+            {
+                warnedMissingEmpty = true;
+                Debug.LogWarning("DeckEditor: falta asignar Empty Half Tile; esas mitades libres no se podrán seleccionar");
+            }
+
+            return;
+        }
+
         float per = 360f / wheel.slots.Length;
-        float centerA = CenterAngle(slot, add, side);
-        float widthA = per * add.slotSize;
+        float center = wheel.TileCenterAngle(i, emptyHalfTile, side);
 
-        for (int j = 0; j < wheel.slots.Length; j++)
-        {
-            if (j == slot) continue; 
+        // Si un gajo grande de al lado ocupa ese espacio, no hay hueco libre
+        if (!wheel.CanPlaceArc(center, per * emptyHalfTile.slotSize)) return;
 
-            WheelTile other = wheel.slots[j].tile;
-            if (other == null) continue;
-
-            float centerB = CenterAngle(j, other, wheel.slots[j].halfSide);
-            float widthB = per * other.slotSize;
-            float distance = Mathf.Abs(Mathf.DeltaAngle(centerA, centerB));
-
-            if (distance < (widthA + widthB) * 0.5f - 0.01f) return false;
-        }
-
-        return true;
+        AddEmpty(i, side, emptyHalfTile, false);
     }
 
-    private bool TryFindPlacement(int slot, WheelTile add, out HalfSide side)
+    private void AddEmpty(int slot, HalfSide side, WheelTile emptyTile, bool full)
     {
-        HalfSide current = wheel.slots[slot].halfSide;
-        HalfSide other = current == HalfSide.First ? HalfSide.Second : HalfSide.First;
+        if (emptyTile.tileVisualPrefab == null) return;
 
-        side = current;
-        if (Fits(slot, add, current)) return true;
+        GameObject obj = Instantiate(emptyTile.tileVisualPrefab, previewRoot);
+        obj.transform.localPosition = Vector3.zero;
+        obj.transform.localRotation = Quaternion.Euler(0f, wheel.TileCenterAngle(slot, emptyTile, side), 0f);
 
-        if (!Mathf.Approximately(add.slotSize, 1f) && Fits(slot, add, other))
+        int id = previewSpots.Count;
+        previewObjects.Add(obj);
+        previewSpots.Add(new Spot { slot = slot, extra = false, side = side, empty = true, fullSlot = full });
+
+        MakePickable(obj, "Colocar en hueco libre", () => PickSpot(id));
+    }
+
+    // ---------- Colocación ----------
+
+    private bool Check(Spot sp, WheelTile add, HalfSide side)
+    {
+        // Un hueco libre no sustituye nada; un gajo colocado se ignora porque se va a quitar
+        int ignoreSlot = sp.empty ? -1 : sp.slot;
+        return wheel.CanPlace(add, sp.slot, side, ignoreSlot, sp.extra);
+    }
+
+    private bool TryFindPlacement(Spot sp, WheelTile add, out HalfSide side)
+    {
+        side = sp.side;
+        if (Check(sp, add, sp.side)) return true;
+
+        bool isFull = Mathf.Approximately(add.slotSize, 1f);
+
+        if (!isFull && (!sp.empty || sp.fullSlot))
         {
-            side = other;
-            return true;
+            HalfSide other = WheelController.Opposite(sp.side);
+
+            if (Check(sp, add, other))
+            {
+                side = other;
+                return true;
+            }
         }
 
         return false;
     }
+
+    // ---------- Ofertas ----------
 
     private void RollOffers()
     {
@@ -300,13 +362,25 @@ public class WheelDeckEditor : MonoBehaviour
             offerLabels[i].text = text;
     }
 
+    // ---------- Selección ----------
 
-    private void PickSlot(int i)
+    private void PickSpot(int id)
     {
-        selectedSlot = selectedSlot == i ? -1 : i;
+        if (id < 0 || id >= previewSpots.Count) return;
 
-        if (selectedSlot == i) ShowInfo(wheel.slots[i].tile, "En tu ruleta");
-        else HideInfo();
+        selectedSpot = selectedSpot == id ? -1 : id;
+
+        if (selectedSpot == id)
+        {
+            Spot sp = previewSpots[id];
+
+            if (sp.empty) HideInfo();
+            else ShowInfo(wheel.GetTile(sp.slot, sp.extra), "En tu ruleta");
+        }
+        else
+        {
+            HideInfo();
+        }
 
         UpdateLift();
         TrySwap();
@@ -325,16 +399,19 @@ public class WheelDeckEditor : MonoBehaviour
 
     private void TrySwap()
     {
-        if (selectedSlot < 0 || selectedOffer < 0) return;
+        if (selectedSpot < 0 || selectedOffer < 0) return;
 
-        WheelTile old = wheel.slots[selectedSlot].tile;
+        Spot sp = previewSpots[selectedSpot];
         WheelTile add = offers[selectedOffer];
-        if (old == null || add == null) return;
+        if (add == null) return;
+
+        WheelTile old = sp.empty ? null : wheel.GetTile(sp.slot, sp.extra);
+        if (!sp.empty && old == null) return;
 
         HalfSide side;
-        if (!TryFindPlacement(selectedSlot, add, out side))
+        if (!TryFindPlacement(sp, add, out side))
         {
-            Say("No cabe: hay gajos al lado");
+            Say(sp.empty ? "No cabe en ese hueco" : "No cabe: hay gajos al lado");
             selectedOffer = -1;
             UpdateLift();
             return;
@@ -348,34 +425,40 @@ public class WheelDeckEditor : MonoBehaviour
             return;
         }
 
-        int slot = selectedSlot;
         int offer = selectedOffer;
 
-        wheel.SetTile(slot, add, side); 
-        Say($"{old.tileName} → {add.tileName}");
+        if (sp.empty)
+        {
+            wheel.SetTile(sp.slot, add, side);
+            Say($"{add.tileName} añadido");
+        }
+        else
+        {
+            wheel.ReplaceTileAt(sp.slot, sp.extra, add, side);
+            Say($"{old.tileName} → {add.tileName}");
+        }
 
         if (offerObjects[offer] != null) Destroy(offerObjects[offer]);
         offerObjects[offer] = null;
         offers[offer] = null;
         SetLabel(offer, "");
 
-        selectedSlot = selectedOffer = -1;
-        BuildSlot(slot);
+        selectedSpot = selectedOffer = -1;
+        RebuildPreview();
 
         if (HUDController.instance != null) HUDController.instance.DisableInteractionText();
     }
 
     private void UpdateLift()
     {
-        for (int i = 0; i < slotObjects.Length; i++)
-            if (slotObjects[i] != null)
-                slotObjects[i].transform.localPosition = i == selectedSlot ? Vector3.up * selectedLift : Vector3.zero;
+        for (int i = 0; i < previewObjects.Count; i++)
+            if (previewObjects[i] != null)
+                previewObjects[i].transform.localPosition = i == selectedSpot ? Vector3.up * selectedLift : Vector3.zero;
 
         for (int i = 0; i < offerObjects.Length; i++)
             if (offerObjects[i] != null)
                 offerObjects[i].transform.localPosition = i == selectedOffer ? Vector3.up * selectedLift : Vector3.zero;
     }
-
 
     private static void MakePickable(GameObject obj, string message, UnityAction action)
     {
@@ -398,6 +481,7 @@ public class WheelDeckEditor : MonoBehaviour
         interactable.AddListener(action);
     }
 
+    // ---------- Mensajes ----------
 
     private void Say(string text)
     {

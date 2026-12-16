@@ -27,6 +27,12 @@ public class WheelSpinInput : MonoBehaviour
     [SerializeField] private bool invertSwing = false;
     [SerializeField] private float gamepadPixelsPerSecond = 4000f;
 
+    [Header("Entrada")]
+    [SerializeField] private bool useBuiltInInput = true;
+    [Range(0f, 0.1f)]
+    [SerializeField] private float pullToStartGrab = 0.02f;
+    private bool grabStarted;
+
     [Header("Eventos")]
     public UnityEvent OnGrabStart;
     public UnityEvent OnGrabEnd;
@@ -53,11 +59,8 @@ public class WheelSpinInput : MonoBehaviour
         phase = Phase.Aiming;
         pull = 0f;
         armed = false;
+        grabStarted = false;
         samples.Clear();
-
-        wheel.BeginAim();
-        OnGrabStart?.Invoke();
-        OnPullChanged?.Invoke(0f);
     }
 
     private void Update()
@@ -67,6 +70,11 @@ public class WheelSpinInput : MonoBehaviour
         if (dt <= 0f)
         {
             return;
+        }
+
+        if (useBuiltInInput)
+        {
+            PollHoldInput();
         }
 
         if (phase == Phase.Aiming)
@@ -79,12 +87,49 @@ public class WheelSpinInput : MonoBehaviour
         }
     }
 
+    private void PollHoldInput()
+    {
+        bool pressed = (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+                    || (Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame);
+
+        bool released = (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame)
+                     || (Gamepad.current != null && Gamepad.current.buttonSouth.wasReleasedThisFrame);
+
+        if (pressed)
+        {
+            BeginGrab();
+        }
+        else if (released)
+        {
+            ReleaseGrab();
+        }
+    }
+
+    public void ReleaseGrab()
+    {
+        if (phase != Phase.Aiming)
+        {
+            return;
+        }
+
+        if (!grabStarted)
+        {
+            phase = Phase.Idle;
+            pull = 0f;
+            return;
+        }
+
+        phase = Phase.Returning;
+        OnGrabEnd?.Invoke();
+    }
+
+
+
     private void UpdateAiming(float dt)
     {
         if (CancelPressed())
         {
-            phase = Phase.Returning;
-            OnGrabEnd?.Invoke();
+            ReleaseGrab();
             return;
         }
 
@@ -112,8 +157,18 @@ public class WheelSpinInput : MonoBehaviour
             armed = true;
         }
 
-        wheel.SetPull(pull);
-        OnPullChanged?.Invoke(pull);
+        if (!grabStarted && pull > pullToStartGrab)
+        {
+            grabStarted = true;
+            wheel.BeginAim();
+            OnGrabStart?.Invoke();
+        }
+
+        if (grabStarted)
+        {
+            wheel.SetPull(pull);
+            OnPullChanged?.Invoke(pull);
+        }
     }
 
     private void UpdateReturning(float dt)

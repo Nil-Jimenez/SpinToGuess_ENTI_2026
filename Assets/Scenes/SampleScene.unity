@@ -2733,6 +2733,7 @@ MonoBehaviour:
   shop: {fileID: 214623706}
   previewRoot: {fileID: 1436114764}
   selectedLift: 0.15
+  emptyHalfPrefab: {fileID: 0}
   tilePool:
   - {fileID: 11400000, guid: 5c1a6bab67d71e64a9c5ce3243b21b9f, type: 2}
   - {fileID: 11400000, guid: 51ae12686614e2843a59e24437b3c973, type: 2}
@@ -6409,6 +6410,8 @@ MonoBehaviour:
   speedWindow: 0.1
   invertSwing: 1
   gamepadPixelsPerSecond: 4000
+  useBuiltInInput: 1
+  pullToStartGrab: 0.02
   OnGrabStart:
     m_PersistentCalls:
       m_Calls:
@@ -24417,52 +24420,76 @@ MonoBehaviour:
   slots:
   - tile: {fileID: 11400000, guid: 8480a96df101f9b45820a59e1de562ff, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: a12106099a4be0a40b11ee9cab16cbb1, type: 2}
     halfSide: 1
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: b5b73e0054142014e9a5c2c6f97652bc, type: 2}
     halfSide: 1
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 46edc117e6410bd41921eb65b9785ace, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: a62262537384278428edce56c5ceef42, type: 2}
     halfSide: 1
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 8480a96df101f9b45820a59e1de562ff, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 9ad4696e117c9584b8f5aa30237fdce2, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 95f38ba85313dcc45ba874dc6d17c81a, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 3c66f083585e86b48b5aa217b999f655, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: a62262537384278428edce56c5ceef42, type: 2}
     halfSide: 1
+    extraTile: {fileID: 11400000, guid: 2fce80bb4b420e24f98f59732571a7b3, type: 2}
   - tile: {fileID: 11400000, guid: 8480a96df101f9b45820a59e1de562ff, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 5c1a6bab67d71e64a9c5ce3243b21b9f, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: a12106099a4be0a40b11ee9cab16cbb1, type: 2}
     halfSide: 1
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: b5b73e0054142014e9a5c2c6f97652bc, type: 2}
     halfSide: 1
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 5c1a6bab67d71e64a9c5ce3243b21b9f, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 0}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 6bf1901f56c2d7c42b56b01194a6bbaf, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 46edc117e6410bd41921eb65b9785ace, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   - tile: {fileID: 11400000, guid: 9ad4696e117c9584b8f5aa30237fdce2, type: 2}
     halfSide: 0
+    extraTile: {fileID: 0}
   OnSpinFinished:
     m_PersistentCalls:
       m_Calls:
