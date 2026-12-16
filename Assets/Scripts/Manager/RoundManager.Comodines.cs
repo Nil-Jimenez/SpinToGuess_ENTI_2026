@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public partial class RoundManager
@@ -7,10 +8,20 @@ public partial class RoundManager
     [Header("Comodines")]
     [SerializeField] private WheelTile loseTurnTile;
 
+    [Header("Gajo Comodin")]
+    [SerializeField] private PlayerInventory inventory;
+    [SerializeField] private List<Comodin> freeComodinPool;
+
     [SerializeField] private float comodinResultDelay = 2f;
+
+    [SerializeField] private int comodinInsuranceSpins = 3;
+    private int comodinInsuranceLeft;
 
     public event Action<string> ComodinDescription;
     public event Action<string> ActiveComodinName;
+
+    private string doubleName;
+    private string insuranceName;
 
     private bool doubleValues;
     private Comodin activeComodin;
@@ -28,7 +39,30 @@ public partial class RoundManager
             doubleValues = true;
             Message?.Invoke("Valores x2 durante este panel");
             ShowComodinInfo(comodin);
-            ActiveComodinName?.Invoke(comodin.comodinName);
+            doubleName = comodin.comodinName;
+            RefreshActiveComodins();
+            StartCoroutine(HideComodinInfoAfterDelay());
+            return true;
+        }
+        if (comodin.type == ComodinType.Insurance)
+        {
+            if (comodinInsuranceLeft > 0)
+            {
+                Message?.Invoke("El seguro ya está activo");
+                return false;
+            }
+
+            if (!wheel.HasTileOfType(TileType.Bankrupt) && !wheel.HasTileOfType(TileType.LoseTurn))
+            {
+                Message?.Invoke("No hay Bancarrota ni Pierde Turno: el seguro no se usa");
+                return false;
+            }
+
+            comodinInsuranceLeft = comodinInsuranceSpins;
+            insuranceName = comodin.comodinName;
+            Message?.Invoke($"Seguro activo durante {comodinInsuranceSpins} tiradas");
+            ShowComodinInfo(comodin);
+            RefreshActiveComodins();
             StartCoroutine(HideComodinInfoAfterDelay());
             return true;
         }
@@ -46,10 +80,24 @@ public partial class RoundManager
         return true;
     }
 
+    private void RefreshActiveComodins()
+    {
+        string text = "";
+
+        if (doubleValues) text = doubleName;
+
+        if (comodinInsuranceLeft > 0)
+        {
+            if (text != "") text += "\n";
+            text += $"{insuranceName} ({comodinInsuranceLeft})";
+        }
+
+        ActiveComodinName?.Invoke(text);
+    }
+
     private void ShowComodinInfo(Comodin comodin)
     {
-        string desc = comodin.description ?? "";
-        ComodinDescription?.Invoke(desc == "" ? comodin.comodinName : $"{comodin.comodinName}\n{desc}");
+        ComodinDescription?.Invoke(comodin.InfoText);
     }
 
     private IEnumerator HideComodinInfoAfterDelay()
@@ -116,5 +164,39 @@ public partial class RoundManager
         activeComodin = null;
         ComodinDescription?.Invoke("");
         FinishAction();
+    }
+
+    private WheelTile NextSafeTile(int from, bool skipLoseTurn)
+    {
+        int n = wheel.slots.Length;
+
+        for (int k = 1; k <= n; k++)
+        {
+            WheelTile t = wheel.slots[(from + k) % n].tile;
+            if (t == null || t.type == TileType.Bankrupt) continue;
+            if (skipLoseTurn && t.type == TileType.LoseTurn) continue;
+            return t;
+        }
+
+        return null;
+    }
+
+    private void GiveFreeComodin()
+    {
+        if (inventory == null || freeComodinPool.Count == 0)
+        {
+            Message?.Invoke("Comodín: no hay comodines disponibles");
+            return;
+        }
+
+        if (inventory.IsFull)
+        {
+            Message?.Invoke("Tu inventario de comodines está lleno: no recibes ninguno");
+            return;
+        }
+
+        Comodin comodin = freeComodinPool[UnityEngine.Random.Range(0, freeComodinPool.Count)];
+        inventory.AddComodin(comodin);
+        Message?.Invoke($"¡Comodín gratis: {comodin.comodinName}!");
     }
 }

@@ -13,7 +13,10 @@ MonoBehaviour:
   m_Name: LoseTurnX2
   m_EditorClassIdentifier: Assembly-CSharp::Comodin
   comodinName: PierdeTurno X2
-  description: 
+  description: "Comod\xEDn que aguanta todo el panel, multiplica todos los Gajos
+    Valor X2 pero en cada tirada aparece un Pierde Turno que elimina otro gajo aleatorio."
   type: 3
   price: 200
-  color: {r: 0.2688679, g: 0.34978044, b: 1, a: 1}
+  color: {r: 0.6039216, g: 0.03137255, b: 0.31764707, a: 1}
+  prizeTile: {fileID: 0}
+  prizeSlots: 12

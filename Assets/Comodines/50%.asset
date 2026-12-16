@@ -15,7 +15,7 @@ MonoBehaviour:
   comodinName: 50/50
   description: la ruleta se convierte en 50% bancarrota y 50% X2 el bote actual
   type: 0
-  price: 200
-  color: {r: 1, g: 0.1291963, b: 0, a: 1}
+  price: 100
+  color: {r: 0.27450982, g: 0.12941177, b: 0.92941177, a: 1}
   prizeTile: {fileID: 11400000, guid: 3a0a655e634c87b47a1f50e851f0824a, type: 2}
   prizeSlots: 12

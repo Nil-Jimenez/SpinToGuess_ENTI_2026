@@ -24,7 +24,6 @@ public partial class RoundManager : MonoBehaviour
     [SerializeField] private WheelController wheel;
     [SerializeField] private PhraseBoardView boardView;
     [SerializeField] private PhraseSet phraseSet;
-    [Tooltip("Asset de Quiebra, lo usa el gajo Equilibrio")]
     [SerializeField] private WheelTile bankruptTile;
 
     [Header("Reglas de la ronda")]
@@ -113,6 +112,7 @@ public partial class RoundManager : MonoBehaviour
         inStreak = false;
         streakPending = 0;
         doubleValues = false;
+        comodinInsuranceLeft = 0;
         activeComodin = null;
 
         var entry = phraseSet.GetRandom(roundDifficulty, usedPhrases);
@@ -361,10 +361,30 @@ public partial class RoundManager : MonoBehaviour
         bool insured = insuranceSpinsLeft > 0;
         if (insured) insuranceSpinsLeft--;
 
-        if (insured && tile != null && tile.type == TileType.Bankrupt)
+        bool comodinInsured = comodinInsuranceLeft > 0;
+        if (comodinInsured)
         {
-            tile = wheel.GetNextTileNot(wheel.LastWinningSlot, TileType.Bankrupt);
-            Message?.Invoke("El seguro te salva de la Bancarrota");
+            comodinInsuranceLeft--;
+            RefreshActiveComodins();   
+        }
+
+        if (tile != null)
+        {
+            bool saveBankrupt = tile.type == TileType.Bankrupt && (insured || comodinInsured);
+            bool saveLoseTurn = tile.type == TileType.LoseTurn && comodinInsured;
+
+            if (saveBankrupt || saveLoseTurn)
+            {
+                WheelTile safe = NextSafeTile(wheel.LastWinningSlot, comodinInsured);
+
+                if (safe != null)
+                {
+                    tile = safe;
+                    Message?.Invoke(saveBankrupt
+                        ? "El seguro te salva de la Bancarrota"
+                        : "El seguro te salva de Perder Turno");
+                }
+            }
         }
 
         currentTile = tile;
@@ -391,13 +411,6 @@ public partial class RoundManager : MonoBehaviour
             case TileType.Value:
             case TileType.DoubleOrHalf:
             case TileType.Balance:
-                EnterChoosing();
-                break;
-
-            case TileType.Block:
-                currentValue = wheel.SumTopValues(3) / 2;
-                if (doubleValues) currentValue *= 2;
-                Message?.Invoke($"Bloque: {currentValue} € por letra");
                 EnterChoosing();
                 break;
 
@@ -428,6 +441,11 @@ public partial class RoundManager : MonoBehaviour
                 FinishAction();
                 break;
 
+            case TileType.FreeComodin:
+                GiveFreeComodin();
+                FinishAction();
+                break;
+
             case TileType.ExtraSpin:
                 StartCoroutine(ExtraSpinRoutine());
                 break;
@@ -446,10 +464,6 @@ public partial class RoundManager : MonoBehaviour
         switch (currentTile.type)
         {
             case TileType.Value:
-            case TileType.Block:
-                if (hit) Context.AddMoney(currentValue * found);
-                else Message?.Invoke("Esa letra no está");
-                break;
             case TileType.DoubleOrHalf:
                 if (hit)
                 {
@@ -466,7 +480,7 @@ public partial class RoundManager : MonoBehaviour
             case TileType.Balance:
                 if (hit) Context.AddMoney(currentTile.points);
                 if (wheel.ReplaceRandomTile(bankruptTile))
-                    Message?.Invoke("Un gajo se ha convertido en Quiebra");
+                    Message?.Invoke("Un gajo se ha convertido en Bancarrota");
                 break;
         }
     }
@@ -596,5 +610,16 @@ public partial class RoundManager : MonoBehaviour
         }
 
         CurrentState = State.WaitingAction;
+    }
+
+    public void AddDebugMoney(int amount)
+    {
+        if (Context == null || CurrentState == State.RoundOver)
+        {
+            return;
+        }
+
+        Context.AddMoney(amount);
+        Message?.Invoke($"+{amount} € añadidos");
     }
 }

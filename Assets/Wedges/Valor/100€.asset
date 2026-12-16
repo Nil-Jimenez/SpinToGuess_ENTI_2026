@@ -17,6 +17,6 @@ MonoBehaviour:
   type: 0
   points: 100
   multiplier: 1
-  shopPrice: 100
+  shopPrice: 150
   slotSize: 1
   tileVisualPrefab: {fileID: 8225626178119711091, guid: d3c1fc4e71858d74abc002ac2dbca668, type: 3}

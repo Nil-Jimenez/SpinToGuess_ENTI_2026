@@ -15,7 +15,7 @@ MonoBehaviour:
   tileName: +2000 Panel
   description: 
   type: 0
-  points: 0
+  points: 2000
   multiplier: 1
   shopPrice: 100
   slotSize: 1

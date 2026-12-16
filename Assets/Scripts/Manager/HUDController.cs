@@ -41,6 +41,9 @@ public class HUDController : MonoBehaviour
     private Color negativeMoneyColor = Color.red;
 
 
+    private string pinnedComodinText = "";
+    private string hoverComodinText = "";
+
     private Coroutine messageRoutine;
     private RoundContext ctx;
 
@@ -99,7 +102,7 @@ public class HUDController : MonoBehaviour
         UpdateMoney(ctx.RoundMoney);
         UpdateSpins(ctx.SpinsLeft);
         HideMessageText();
-        HideComodinDescription();
+        ShowComodinDescription("");
         ShowActiveComodin("");   
     }
 
@@ -144,11 +147,35 @@ public class HUDController : MonoBehaviour
     //Descripcion de comodin
     public void ShowComodinDescription(string text)
     {
-        if (comodinDescriptionText != null) comodinDescriptionText.text = text;
-        if (comodinDescriptionPanel != null) comodinDescriptionPanel.SetActive(!string.IsNullOrEmpty(text));
+        pinnedComodinText = text ?? "";
+        RefreshComodinDescription();
     }
 
-    public void HideComodinDescription() => ShowComodinDescription("");
+    public void HideComodinDescription()
+    {
+        pinnedComodinText = "";
+        hoverComodinText = "";
+        RefreshComodinDescription();
+    }
+
+    public void ShowComodinHover(string text)
+    {
+        hoverComodinText = text ?? "";
+        RefreshComodinDescription();
+    }
+
+    public void HideComodinHover()
+    {
+        hoverComodinText = "";
+        RefreshComodinDescription();
+    }
+
+    private void RefreshComodinDescription()
+    {
+        string text = hoverComodinText != "" ? hoverComodinText : pinnedComodinText;
+        if (comodinDescriptionText != null) comodinDescriptionText.text = text;
+        if (comodinDescriptionPanel != null) comodinDescriptionPanel.SetActive(text != "");
+    }
 
     //Comodin activo 
     public void ShowActiveComodin(string comodinName)
@@ -178,6 +205,7 @@ public class HUDController : MonoBehaviour
 
         SetMessage("");
     }
+
 
     private void SetMessage(string text)
     {

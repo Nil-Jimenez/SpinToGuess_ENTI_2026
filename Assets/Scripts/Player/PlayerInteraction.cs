@@ -4,7 +4,7 @@ using UnityEngine.InputSystem;
 
 public class PlayerInteraction : MonoBehaviour
 {
-    [SerializeField] private float playerReach = 10f;      
+    [SerializeField] private float playerReach = 5f;      
     [SerializeField] private LayerMask interactionMask = ~0; 
 
     private Interactable currentInteractable;

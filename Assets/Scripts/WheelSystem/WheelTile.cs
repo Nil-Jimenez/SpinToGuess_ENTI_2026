@@ -2,7 +2,7 @@ using UnityEngine;
 
 public enum TileType
 {
-    Value, Bankrupt, LoseTurn, DoubleOrHalf, Balance, Block, Insurance, ExtraSpin, Streak, LuckyVowel    
+    Value, Bankrupt, LoseTurn, X2, DoubleOrHalf, Balance, Insurance, ExtraSpin, Streak, LuckyVowel, FreeComodin
 }
 
 [CreateAssetMenu(menuName = "SpinToGuess/Wheel Tile")]

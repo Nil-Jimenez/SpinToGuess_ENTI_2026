@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class Shop : MonoBehaviour
 {
@@ -24,18 +25,24 @@ public class Shop : MonoBehaviour
     [SerializeField] private TMP_Text moneyText;
     [SerializeField] private TMP_Text restockText;
     [SerializeField] private TMP_Text messageText;
+    [SerializeField] private GameObject messagePanel;
 
     private Coroutine messageRoutine;
     public event Action Closed;
     public event Action Opened;
     public event Action Restocked;
+
     public bool IsOpen { get; private set; }
 
     private int wins;
     private int restocks;
     private int CurrentRestockCost => restockCost + restocks * restockCostIncrease;
 
-    private void Awake() => shopRoot.SetActive(false);
+    private void Awake()
+    {
+        shopRoot.SetActive(false);
+        HideMessage();
+    }
 
     private void OnEnable()
     {
@@ -76,16 +83,24 @@ public class Shop : MonoBehaviour
         cameraMovement.onGame();
         cameraMovement.SetFirstPerson(true);
 
-        Debug.Log("Shop: Open ejecutado");   
-        Opened?.Invoke();                   
+        Debug.Log("Shop: Open ejecutado");
+        Opened?.Invoke();
     }
 
     public void Close()
     {
         if (!IsOpen) return;
+
         IsOpen = false;
+        HideMessage();
         shopRoot.SetActive(false);
-        if (HUDController.instance != null) HUDController.instance.DisableInteractionText();
+
+        if (HUDController.instance != null)
+        {
+            HUDController.instance.DisableInteractionText();
+            HUDController.instance.HideComodinHover();
+        }
+
         cameraMovement.SetFirstPerson(false);
         Closed?.Invoke();
     }
@@ -120,7 +135,7 @@ public class Shop : MonoBehaviour
     private void Buy(ShopItem item)
     {
         Comodin comodin = item.Comodin;
-        if (!IsOpen || comodin == null) return; 
+        if (!IsOpen || comodin == null) return;
 
         if (!inventory.TryBuy(comodin))
         {
@@ -144,18 +159,48 @@ public class Shop : MonoBehaviour
 
     private void Say(string text)
     {
-        if (messageText == null) return;
-        if (messageRoutine != null) StopCoroutine(messageRoutine);
+        if (messageRoutine != null)
+        {
+            StopCoroutine(messageRoutine);
+        }
 
-        messageText.text = text;
-        messageRoutine = StartCoroutine(ClearMessage());
+        if (messageText != null)
+        {
+            messageText.text = text;
+        }
+
+        bool hasMessage = !string.IsNullOrEmpty(text);
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(hasMessage);
+        }
+
+        if (hasMessage)
+        {
+            messageRoutine = StartCoroutine(ClearMessage());
+        }
     }
 
     private IEnumerator ClearMessage()
     {
-        yield return new WaitForSeconds(5f);
-        messageText.text = "";
+        yield return new WaitForSeconds(3f);
+
+        HideMessage();
         messageRoutine = null;
+    }
+
+    private void HideMessage()
+    {
+        if (messageText != null)
+        {
+            messageText.text = "";
+        }
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(false);
+        }
     }
 
     public void PayDebt(int amount)
@@ -174,7 +219,15 @@ public class Shop : MonoBehaviour
             return;
         }
 
-        Say(inventory.Debt == 0 ? "¡Deuda saldada!" : $"Deuda restante: {inventory.Debt} €");
+        if(inventory.Debt == 0)
+        {
+            Say("¡Deuda saldada!");
+            SceneManager.LoadScene(0);
+        }
+        else
+        {
+            Say($"Deuda restante: {inventory.Debt} €");
+        }
     }
 
     public void PayMaxDebt() => PayDebt(Mathf.Min(inventory.Money, inventory.Debt));

@@ -5,7 +5,9 @@ using UnityEngine.SceneManagement;
 public class Pause : MonoBehaviour
 {
     private bool isPaused = false;
+    [SerializeField] private CameraMovement cameraMovement;
     [SerializeField] private GameObject pauseMenuUI;
+    [SerializeField] private GameObject Options;
     private InputSystem_Actions inputActions;
 
 
@@ -31,26 +33,33 @@ public class Pause : MonoBehaviour
        
         if (inputActions.Player.Esc.WasPressedThisFrame())
         {
-            if (isPaused)
-                ResumeGame();
-            else
+            if (!isPaused)
                 PauseGame();
+            else
+                ResumeGame();
+                
         }
     }
 
     public void PauseGame()
     {
-        Time.timeScale = 0f; 
+        if (isPaused) return;
+
         isPaused = true;
+        Time.timeScale = 0f;
         pauseMenuUI.SetActive(true);
+        cameraMovement.OnPause();
     }
 
     public void ResumeGame()
     {
-        Time.timeScale = 1f; 
-        pauseMenuUI.SetActive(false);
+        if (!isPaused) return;
+
         isPaused = false;
-       
+        Time.timeScale = 1f;
+        pauseMenuUI.SetActive(false);
+        Options.SetActive(false);
+        cameraMovement.OnResume();
     }
 
     public void QuitGame()

@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 
-// Va en cada cubo. En Interactable > onInteraction llama a ShopItem.Buy
 [RequireComponent(typeof(Interactable))]
 public class ShopItem : MonoBehaviour
 {
@@ -15,6 +14,31 @@ public class ShopItem : MonoBehaviour
 
     public Comodin Comodin { get; private set; }
     public event Action<ShopItem> Clicked;
+
+    private void OnEnable()
+    {
+        var interactable = GetComponent<Interactable>();
+        interactable.Hovered += HandleHovered;
+        interactable.Unhovered += HandleUnhovered;
+    }
+
+    private void OnDisable()
+    {
+        var interactable = GetComponent<Interactable>();
+        interactable.Hovered -= HandleHovered;
+        interactable.Unhovered -= HandleUnhovered;
+    }
+
+    private void HandleHovered()
+    {
+        if (Comodin != null && HUDController.instance != null)
+            HUDController.instance.ShowComodinHover(Comodin.InfoText);
+    }
+
+    private void HandleUnhovered()
+    {
+        if (HUDController.instance != null) HUDController.instance.HideComodinHover();
+    }
 
     public void Buy() => Clicked?.Invoke(this);
 

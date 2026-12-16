@@ -52,6 +52,15 @@ public class PlayerInventory : MonoBehaviour
         Changed?.Invoke();
     }
 
+    public bool AddComodin(Comodin comodin)
+    {
+        if (comodin == null || IsFull) return false;
+
+        comodines.Add(comodin);
+        Changed?.Invoke();
+        return true;
+    }
+
     public bool TrySpend(int amount)
     {
         if (Money < amount) return false;

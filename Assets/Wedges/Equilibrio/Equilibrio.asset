@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c2ea4056dd11e1046ac67d4146b345a1, type: 3}
+  m_Name: Equilibrio
+  m_EditorClassIdentifier: Assembly-CSharp::WheelTile
+  tileName: Equilibrio
+  description: "+350\u20AC si aciertas la consonante, pero te substituye un gajo
+    aleatorio por una Bancarrota en todo el panel."
+  type: 5
+  points: 350
+  multiplier: 1
+  shopPrice: 150
+  slotSize: 1
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: 76f377749e2cdd042a0e74fbd93047b1, type: 3}

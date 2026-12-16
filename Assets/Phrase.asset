@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PhraseSet
   entries:
   - category: "Tres Sin\xF3nimos"
-    text: a
+    text: ca
     difficulty: 1
   - category: "Refr\xE1n"
     text: "a caballo regalado \n\nno le mires \n\nel dentado"
@@ -23,7 +23,7 @@ MonoBehaviour:
     text: Los Serrano
     difficulty: 2
   - category: Libro
-    text: DON QUIJOTE DE LA MANCHA
+    text: "DON QUIJOTE \n\nDE LA MANCHA"
     difficulty: 3
   - category: Backup
     text: 'Copia de seguridad
@@ -42,7 +42,7 @@ MonoBehaviour:
 
 
       Escalofriante'
-    difficulty: 4
+    difficulty: 5
   rounds:
   - difficulty: 1
     spins: 10
@@ -51,6 +51,6 @@ MonoBehaviour:
   - difficulty: 3
     spins: 6
   - difficulty: 4
-    spins: 8
+    spins: 6
   - difficulty: 5
     spins: 5

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: "Si hay una Bancarrota se bloquea por 3 tiradas (si te toca salta
     a la\r\nsiguiente), si no la hay el seguro te cobra 100\u20AC de tu bote."
   type: 6
-  points: 0
+  points: 50
   multiplier: 1
   shopPrice: 100
   slotSize: 1

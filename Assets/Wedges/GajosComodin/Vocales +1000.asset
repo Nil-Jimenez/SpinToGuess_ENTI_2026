@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: Vocales +1000
   m_EditorClassIdentifier: Assembly-CSharp::WheelTile
   tileName: Vocales +1000
+  description: 
   type: 0
-  points: 0
+  points: 1000
   multiplier: 1
+  shopPrice: 100
   slotSize: 1
-  tileVisualPrefab: {fileID: 8225626178119711091, guid: 2050f9dc3aa70164a8a292ba4cd89204, type: 3}
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: 30504c69fde0f1f40a48a1f91f8b3d21, type: 3}

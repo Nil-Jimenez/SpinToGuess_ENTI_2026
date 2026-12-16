@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum ComodinType { FiftyFifty, TwentyFiveSeventyFive, AllOrNothing, LoseTurnX2 }
+public enum ComodinType { FiftyFifty, TwentyFiveSeventyFive, AllOrNothing, LoseTurnX2, Insurance }
 
 [CreateAssetMenu(menuName = "SpinToGuess/Comodin")]
 public class Comodin : ScriptableObject
@@ -13,5 +13,6 @@ public class Comodin : ScriptableObject
 
     public WheelTile prizeTile;
     [Range(1, 24)] public int prizeSlots = 12;
+
     public string InfoText => string.IsNullOrEmpty(description) ? comodinName : $"{comodinName}\n{description}";
 }

@@ -24,6 +24,7 @@ public class WheelDeckEditor : MonoBehaviour
     [SerializeField] private float offerSpacing = 0.8f;
     [SerializeField] private float offerScale = 0.5f;
     [SerializeField] private TMP_Text[] offerLabels;
+    [SerializeField] private GameObject messagePanel;
     [SerializeField] private TMP_Text messageText;
 
     [Header("Restock")]
@@ -50,6 +51,7 @@ public class WheelDeckEditor : MonoBehaviour
 
         currentRestockCost = restockBaseCost;
         UpdateRestockCostText();
+        HideMessage();
 
         for (int i = 0; i < n; i++)
         {
@@ -95,12 +97,27 @@ public class WheelDeckEditor : MonoBehaviour
 
     private void HandleClosed()
     {
-        foreach (var o in slotObjects) if (o != null) Destroy(o);
-        foreach (var o in offerObjects) if (o != null) Destroy(o);
+        foreach (var o in slotObjects)
+        {
+            if (o != null)
+            {
+                Destroy(o);
+            }
+        }
+
+        foreach (var o in offerObjects)
+        {
+            if (o != null)
+            {
+                Destroy(o);
+            }
+        }
 
         slotObjects = new GameObject[0];
         offerObjects = new GameObject[0];
         selectedSlot = selectedOffer = -1;
+
+        HideMessage();
     }
 
     private void ResetWheel()
@@ -125,7 +142,7 @@ public class WheelDeckEditor : MonoBehaviour
         RollOffers();
         currentRestockCost += restockCostIncrease;
         UpdateRestockCostText();
-        Say($"Ofertas repuestas por {currentRestockCost - restockCostIncrease} €.");
+        Say($"Nuevos gajos/comodines han aparecido");
     }
 
     private void UpdateRestockCostText()
@@ -254,7 +271,7 @@ public class WheelDeckEditor : MonoBehaviour
             offerObjects[i] = obj;
 
             int index = i;
-            MakePickable(obj, $"Comprar {tile.tileName} ({tile.shopPrice} €)", () => PickOffer(index));
+            MakePickable(obj, $"Seleccionar {tile.tileName} ({tile.shopPrice} €)", () => PickOffer(index));
             SetLabel(i, $"{tile.tileName}\n{tile.shopPrice} €");
         }
 
@@ -384,18 +401,53 @@ public class WheelDeckEditor : MonoBehaviour
 
     private void Say(string text)
     {
-        if (messageText == null) return;
-        if (messageRoutine != null) StopCoroutine(messageRoutine);
+        if (messageRoutine != null)
+        {
+            StopCoroutine(messageRoutine);
+        }
 
-        messageText.text = text;
-        messageRoutine = StartCoroutine(ClearMessage());
+        if (messageText != null)
+        {
+            messageText.text = text;
+        }
+
+        bool hasMessage = !string.IsNullOrEmpty(text);
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(hasMessage);
+        }
+
+        if (hasMessage)
+        {
+            messageRoutine = StartCoroutine(ClearMessage());
+        }
     }
 
     private IEnumerator ClearMessage()
     {
-        yield return new WaitForSeconds(5f);
-        messageText.text = "";
-        messageRoutine = null;
+        yield return new WaitForSeconds(3f);
+
+        HideMessage();
+    }
+
+    private void HideMessage()
+    {
+        if (messageRoutine != null)
+        {
+            StopCoroutine(messageRoutine);
+            messageRoutine = null;
+        }
+
+        if (messageText != null)
+        {
+            messageText.text = "";
+        }
+
+        if (messagePanel != null)
+        {
+            messagePanel.SetActive(false);
+        }
     }
 
     private void ShowInfo(WheelTile tile, string extra = "")

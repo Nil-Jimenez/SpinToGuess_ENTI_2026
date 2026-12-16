@@ -265,21 +265,6 @@ public class RoundController : MonoBehaviour
         solutionInput.text = "";
         solutionInput.ActivateInputField();
     }
-    private void HandleContinue()
-    {
-        resultPanel.SetActive(false);
-        resultOpen = false;
-        RefreshUiMode();
-
-        if (lastResultWon) OnContinueAfterWin?.Invoke();
-        else OnContinueAfterLoss?.Invoke();
-
-        if (!lastResultWon) shop.ResetRun();
-        else if (shop.TryOpenAfterWin()) return;
-
-        if (startNextRoundAutomatically) roundManager.StartRound();
-    }
-
 
     private void RefreshUiMode()
     {

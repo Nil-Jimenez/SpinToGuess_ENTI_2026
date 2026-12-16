@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: 25%27%
   m_EditorClassIdentifier: Assembly-CSharp::Comodin
   comodinName: 25/27
-  description: 
+  description: "Una tirada extra en que la ruleta se convierte en 25% 3 vocales gratis
+    y\r\n+1000\u20AC y 75% bancarrota."
   type: 1
   price: 200
-  color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  color: {r: 0.003921569, g: 0.81960785, b: 0.5176471, a: 1}
   prizeTile: {fileID: 11400000, guid: 42f664f1aecbe6147aac9c2044e698c2, type: 2}
-  prizeSlots: 12
+  prizeSlots: 6

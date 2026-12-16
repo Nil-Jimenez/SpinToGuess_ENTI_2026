@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -7,12 +8,14 @@ public class Interactable : MonoBehaviour
     Outline outline;
     private AudioSource audioSource;
     private bool isHovered;
-    public bool isComodin = false;
+
     public string message;
+
+    public event Action Hovered;
+    public event Action Unhovered;
 
     [SerializeField] private UnityEvent onInteraction;
     [SerializeField] private AudioClip hoverClip;
-    [SerializeField] private GameObject Description;
 
     private void Awake()
     {
@@ -32,12 +35,15 @@ public class Interactable : MonoBehaviour
 
     public void DisableOutline()
     {
+        bool wasHovered = isHovered;
         isHovered = false;
 
         if (outline != null)
         {
             outline.enabled = false;
         }
+
+        if (wasHovered) Unhovered?.Invoke();
     }
 
     public void EnableOutLine()
@@ -55,6 +61,7 @@ public class Interactable : MonoBehaviour
         }
 
         PlayHoverSound();
+        Hovered?.Invoke();
     }
 
     public void AddListener(UnityAction action)

@@ -16,7 +16,7 @@ MonoBehaviour:
   description: "la ruleta se convierte en 8% de posibilidades de completarte el panel
     +2000\u20AC y 92% bancarrota."
   type: 2
-  price: 200
-  color: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  price: 100
+  color: {r: 0.27450982, g: 0, b: 0.11372549, a: 1}
   prizeTile: {fileID: 11400000, guid: e0f5cb6b31e3b30489bcdcc1f0c957f2, type: 2}
   prizeSlots: 2

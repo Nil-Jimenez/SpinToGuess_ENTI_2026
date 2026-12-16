@@ -28,6 +28,10 @@ public class CameraMovement : MonoBehaviour
     [SerializeField] private GameObject crosshair;
     [SerializeField] private float jumpForce = 8f;
 
+
+    private CursorLockMode previousLockState;
+    private bool previousCursorVisible;
+
     public bool canMove;
     public Vector3 LookDirection;
 
@@ -68,11 +72,15 @@ public class CameraMovement : MonoBehaviour
 
     private void OnJumpPerformed(InputAction.CallbackContext ctx)
     {
-        jumpRequested = true;
+        if (isFirstPerson && canMove && Time.timeScale > 0f)
+            jumpRequested = true;
     }
 
     void Start()
     {
+        mouseSensitivity = PlayerPrefs.GetFloat(
+            "MouseSensitivity",
+            mouseSensitivity);
 
         canMove = true;
         baseRotation = transform.localRotation;
@@ -254,6 +262,25 @@ public class CameraMovement : MonoBehaviour
         baseRotation = newBase;
     }
 
+
+    public void OnPause()
+    {
+        previousLockState = Cursor.lockState;
+        previousCursorVisible = Cursor.visible;
+
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        crosshair.SetActive(false);
+    }
+
+    public void OnResume()
+    {
+        Cursor.lockState = previousLockState;
+        Cursor.visible = previousCursorVisible;
+        crosshair.SetActive(isFirstPerson);
+    }
+
+
     IEnumerator EndSpinGrab()
     {
         yield return new WaitForSeconds(0.5f);
@@ -268,5 +295,10 @@ public class CameraMovement : MonoBehaviour
         Cursor.visible = true;
         ResetXrotation();
         panel.SetActive(false);
+    }
+
+    public void SetMouseSensitivity(float sensitivity)
+    {
+        mouseSensitivity = Mathf.Clamp(sensitivity, 0.01f, 1f);
     }
 }

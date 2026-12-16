@@ -22,12 +22,35 @@ public class ComodinSlot3D : MonoBehaviour
     {
         inventory.Changed += Refresh;
         roundManager.RoundStarted += HandleRound;
+
+        if (interactable != null)
+        {
+            interactable.Hovered += HandleHovered;
+            interactable.Unhovered += HandleUnhovered;
+        }
     }
 
     private void OnDisable()
     {
         inventory.Changed -= Refresh;
         roundManager.RoundStarted -= HandleRound;
+
+        if (interactable != null)
+        {
+            interactable.Hovered -= HandleHovered;
+            interactable.Unhovered -= HandleUnhovered;
+        }
+    }
+
+    private void HandleHovered()
+    {
+        if (HasComodin && HUDController.instance != null)
+            HUDController.instance.ShowComodinHover(inventory.Comodines[slotIndex].InfoText);
+    }
+
+    private void HandleUnhovered()
+    {
+        if (HUDController.instance != null) HUDController.instance.HideComodinHover();
     }
 
     private void Start() => Refresh();
