@@ -25,13 +25,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2958560390820583483}
-  m_LocalRotation: {x: 0.4999156, y: -0.50008446, z: 0.50008434, w: 0.49991563}
+  m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: 0.5}
   m_LocalPosition: {x: 0, y: 0, z: 1.243}
   m_LocalScale: {x: 0.07, y: 0.07, z: 0.07}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8328556170902762444}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90.019}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.0140013695, y: 0.050100088}
@@ -206,13 +206,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3162137123585899810}
-  m_LocalRotation: {x: 0.49991426, y: -0.5000859, z: 0.5000858, w: 0.49991423}
+  m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: 0.5}
   m_LocalPosition: {x: 0, y: 0, z: 1.6359999}
   m_LocalScale: {x: 0.08999999, y: 0.08999999, z: 0.08999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8328556170902762444}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90.02}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.01900053, y: 0.059000015}
@@ -387,13 +387,13 @@ RectTransform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6147087630557254582}
-  m_LocalRotation: {x: 0.5015883, y: -0.49840674, z: 0.49840668, w: 0.5015882}
+  m_LocalRotation: {x: 0.5, y: -0.5, z: 0.5, w: 0.5}
   m_LocalPosition: {x: 0, y: 0, z: 0.902}
   m_LocalScale: {x: 0.049999993, y: 0.049999993, z: 0.049999997}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 8328556170902762444}
-  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 89.635}
+  m_LocalEulerAnglesHint: {x: 90, y: 0, z: 90}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0.017, y: 0.052000046}

@@ -424,6 +424,8 @@ public partial class RoundManager : MonoBehaviour
         {
             case TileType.Value:
             case TileType.DoubleOrHalf:
+                EnterChoosing();
+                break;
             case TileType.Balance:
                 EnterChoosing();
                 break;
@@ -475,28 +477,47 @@ public partial class RoundManager : MonoBehaviour
         bool hit = found > 0;
         FlashResultado(hit);
 
-        switch (currentTile.type)
-        {
-            case TileType.Value:
-            case TileType.DoubleOrHalf:
-                if (hit)
-                {
-                    if (Context.RoundMoney > 0) Context.SetRoundMoney(Context.RoundMoney * 2);
-                    Message?.Invoke("Has acertado!! Tu bote se duplica");
-                }
-                else
-                {
-                    if (Context.RoundMoney > 0) Context.SetRoundMoney(Context.RoundMoney / 2);
-                    Message?.Invoke("Fallas: pierdes la mitad de tu bote");
-                }
-                break;
+    switch (currentTile.type)
+    {
+        case TileType.Value:
+            if (hit)
+            {
+                int earned = currentValue * found;
+                Context.AddMoney(earned);
 
-            case TileType.Balance:
-                if (hit) Context.AddMoney(currentTile.points);
-                if (wheel.ReplaceRandomTile(bankruptTile))
-                    Message?.Invoke("Un gajo se ha convertido en Bancarrota");
-                break;
-        }
+                Message?.Invoke($"¡Correcto! +{earned} €");
+            }
+            else
+            {
+                Message?.Invoke("Has fallado");
+            }
+            break;
+
+        case TileType.DoubleOrHalf:
+            if (hit)
+            {
+                if (Context.RoundMoney > 0)
+                    Context.SetRoundMoney(Context.RoundMoney * 2);
+
+                Message?.Invoke("¡Tu bote se duplica!");
+            }
+            else
+            {
+                if (Context.RoundMoney > 0)
+                    Context.SetRoundMoney(Context.RoundMoney / 2);
+
+                Message?.Invoke("Has fallado: tu bote se reduce a la mitad");
+            }
+            break;
+
+        case TileType.Balance:
+            if (hit)
+                Context.AddMoney(currentTile.points);
+
+            if (wheel.ReplaceRandomTile(bankruptTile))
+                Message?.Invoke("Un gajo se ha convertido en Bancarrota");
+            break;
+    }
     }
 
 

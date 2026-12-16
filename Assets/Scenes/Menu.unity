@@ -1082,7 +1082,7 @@ Transform:
   m_GameObject: {fileID: 410198575}
   serializedVersion: 2
   m_LocalRotation: {x: -0.072758645, y: -0, z: -0, w: 0.99734956}
-  m_LocalPosition: {x: 4.44, y: 4.18, z: -14.65}
+  m_LocalPosition: {x: 4.45, y: 4.18, z: -14.65}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1818,13 +1818,13 @@ MonoBehaviour:
     halfSide: 0
   - tile: {fileID: 11400000, guid: b5b73e0054142014e9a5c2c6f97652bc, type: 2}
     halfSide: 1
-  - tile: {fileID: 11400000, guid: 8480a96df101f9b45820a59e1de562ff, type: 2}
+  - tile: {fileID: 11400000, guid: 51ae12686614e2843a59e24437b3c973, type: 2}
     halfSide: 0
-  - tile: {fileID: 11400000, guid: 6bf1901f56c2d7c42b56b01194a6bbaf, type: 2}
+  - tile: {fileID: 11400000, guid: 51ae12686614e2843a59e24437b3c973, type: 2}
     halfSide: 0
-  - tile: {fileID: 11400000, guid: a62262537384278428edce56c5ceef42, type: 2}
+  - tile: {fileID: 11400000, guid: 51ae12686614e2843a59e24437b3c973, type: 2}
     halfSide: 0
-  - tile: {fileID: 11400000, guid: 9ad4696e117c9584b8f5aa30237fdce2, type: 2}
+  - tile: {fileID: 11400000, guid: 51ae12686614e2843a59e24437b3c973, type: 2}
     halfSide: 0
   - tile: {fileID: 0}
     halfSide: 0
@@ -11253,7 +11253,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4903b4208da0e2d41af360325200a8a0, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -4.67
+      value: -4.47
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 4903b4208da0e2d41af360325200a8a0, type: 3}
       propertyPath: m_LocalPosition.y
@@ -13256,7 +13256,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0, g: 0, b: 0, a: 0.78039217}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.5882353}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
