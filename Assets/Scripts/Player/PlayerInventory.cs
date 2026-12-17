@@ -11,6 +11,8 @@ public class PlayerInventory : MonoBehaviour
     [SerializeField] private TMP_Text totalMoneyText;
     [SerializeField] private int startingDebt = 5000;
 
+    [SerializeField] private List<Comodin> startingComodins = new List<Comodin>();
+
     public int Debt { get; private set; }
     public event Action DebtCleared;
 
@@ -26,16 +28,28 @@ public class PlayerInventory : MonoBehaviour
     {
         Money = startingMoney;
         Debt = startingDebt;
+        GiveStartingComodins();
     }
 
-    private void Start() => UpdateTotalMoney();
+    private void Start()
+    {
+        UpdateTotalMoney();
+        Changed?.Invoke();   
+    }
+
+    private void GiveStartingComodins()
+    {
+        foreach (var comodin in startingComodins)
+        {
+            if (comodin != null && !IsFull) comodines.Add(comodin);
+        }
+    }
 
     private void UpdateTotalMoney() => totalMoneyText.text = $"Dinero Total: {Money} €";
 
     private void OnEnable()
     {
         roundManager.RoundWon += AddMoney;
-        roundManager.RoundLost += ResetRun;
         Changed += UpdateTotalMoney;
     }
 
@@ -43,7 +57,6 @@ public class PlayerInventory : MonoBehaviour
     {
         Changed -= UpdateTotalMoney;
         roundManager.RoundWon -= AddMoney;
-        roundManager.RoundLost -= ResetRun;
     }
 
     public void AddMoney(int amount)
@@ -91,6 +104,7 @@ public class PlayerInventory : MonoBehaviour
         Money = startingMoney;
         Debt = startingDebt;
         comodines.Clear();
+        GiveStartingComodins();
         Changed?.Invoke();
     }
 

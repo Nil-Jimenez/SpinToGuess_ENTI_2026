@@ -6,7 +6,7 @@ using UnityEngine.Events;
 
 public class PhraseBoardView : MonoBehaviour
 {
-    [Header("Cuadrícula")]
+    [Header("Cuadricula")]
     [SerializeField] private Transform gridRoot;
     [SerializeField] private int rows = 4;
     [SerializeField] private int columns = 14;
@@ -31,6 +31,8 @@ public class PhraseBoardView : MonoBehaviour
 
     public bool IsAnimating => revealRoutine != null;
 
+
+    // muestra la frase en el panel creando las casillas necesarias y posicionandolas
     public void Show(PhraseBoard newBoard)
     {
         Clear();
@@ -102,7 +104,7 @@ public class PhraseBoardView : MonoBehaviour
             }
         }
 
-        // Rellena con casillas verdes vacías todo lo que sea parte del panel y no tenga letra
+        // rellena con casillas verdes vacias todo lo que sea parte del panel y no tenga letra
         if (emptyCellPrefab != null)
         {
             for (int r = 0; r < rows; r++)
@@ -131,7 +133,6 @@ public class PhraseBoardView : MonoBehaviour
 
         while (i < text.Length)
         {
-            // Saltar espacios (pero no los saltos de línea)
             while (i < text.Length && (text[i] == ' ' || text[i] == '\r'))
             {
                 i++;

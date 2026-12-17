@@ -2,6 +2,8 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 public class RoundController : MonoBehaviour
@@ -16,6 +18,8 @@ public class RoundController : MonoBehaviour
     [SerializeField] private GameObject panel;
 
     [SerializeField] private Shop shop;
+    [SerializeField] private PlayerInventory inventory;
+    [SerializeField] private TMP_Text remainingRoundsText;
 
     [Header("Paneles de letras")]
     [SerializeField] private GameObject consonantPanel;
@@ -25,7 +29,11 @@ public class RoundController : MonoBehaviour
     [SerializeField] private bool autoOpenConsonantPanel = false;
 
     [Header("Fin de ronda")]
-    [SerializeField] private GameObject resultPanel;
+    [SerializeField, FormerlySerializedAs("resultPanel")] private GameObject winPanel;
+    [SerializeField] private GameObject losePanel;
+    [Header("Fin de partida")]
+    [SerializeField] private GameObject finalWinPanel;
+    [SerializeField] private GameObject finalLosePanel;
     [SerializeField] private float resultDelay = 1f;
     [SerializeField] private bool startNextRoundAutomatically = true;
 
@@ -36,7 +44,8 @@ public class RoundController : MonoBehaviour
     [SerializeField] private GameObject solvePanel;
     [SerializeField] private TMP_InputField solutionInput;
 
-    [SerializeField] private TMP_Text resultText;
+    [SerializeField, FormerlySerializedAs("resultText")] private TMP_Text winText;
+    [SerializeField] private TMP_Text loseText;
 
     private bool solveOpen;
 
@@ -56,6 +65,7 @@ public class RoundController : MonoBehaviour
         roundManager.RoundStarted += HandleRoundStarted;
         roundManager.RoundWon += HandleRoundWon;
         roundManager.RoundLost += HandleRoundLost;
+        roundManager.GameFinished += HandleGameFinished;
         roundManager.VowelPurchased += HandleVowelPurchased;
 
         wheelInput.OnGrabStart.AddListener(HandleGrabStart);
@@ -71,6 +81,7 @@ public class RoundController : MonoBehaviour
         roundManager.RoundStarted -= HandleRoundStarted;
         roundManager.RoundWon -= HandleRoundWon;
         roundManager.RoundLost -= HandleRoundLost;
+        roundManager.GameFinished -= HandleGameFinished;
         roundManager.VowelPurchased -= HandleVowelPurchased;
 
         wheelInput.OnGrabStart.RemoveListener(HandleGrabStart);
@@ -115,10 +126,17 @@ public class RoundController : MonoBehaviour
     {
         StopAllCoroutines();
         resultOpen = false;
-        resultPanel.SetActive(false);
+        HideResultPanels();
         ClosePanels();
 
         cameraRig.GoTo(CameraShot.Default);
+        UpdateRemainingRounds();
+    }
+
+    private void UpdateRemainingRounds()
+    {
+        if (remainingRoundsText != null)
+            remainingRoundsText.text = $"{roundManager.RemainingRounds}";
     }
 
     private void HandleStateChanged(RoundManager.State state)
@@ -217,6 +235,7 @@ public class RoundController : MonoBehaviour
         int extraMoney = roundManager.LastLeftoverBonus;
 
         string message =
+            "¡Panel completado!\n" +
             $"Te han sobrado {leftoverSpins} giros\n" +
             $"Te llevas {extraMoney} € de dinero extra";
 
@@ -225,7 +244,7 @@ public class RoundController : MonoBehaviour
 
     private void HandleRoundLost()
     {
-        StartCoroutine(ShowResult("Te has quedado sin giros", false));
+        StartCoroutine(ShowResult("No has completado el panel\nTe has quedado sin giros", false));
     }
 
     private IEnumerator ShowResult(string text, bool won)
@@ -235,17 +254,39 @@ public class RoundController : MonoBehaviour
 
         lastResultWon = won;
 
-        if (resultText != null)
-        {
-            resultText.text = text;
-        }
+        TMP_Text label = won ? winText : loseText;
+        if (label != null) label.text = text;
 
-        resultPanel.SetActive(true);
+        HideResultPanels();
+        GameObject resultPanel = won ? winPanel : losePanel;
+        if (resultPanel != null) resultPanel.SetActive(true);
         resultOpen = true;
         RefreshUiMode();
     }
 
 
+
+    private void HandleGameFinished()
+    {
+        UpdateRemainingRounds();
+        StopAllCoroutines();
+        HideResultPanels();
+        ClosePanels();
+
+        GameObject finalPanel = inventory.Debt <= 0 ? finalWinPanel : finalLosePanel;
+        if (finalPanel != null) finalPanel.SetActive(true);
+
+        resultOpen = true;
+        RefreshUiMode();
+    }
+
+    public void RestartGame() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+
+    private void HideResultPanels()
+    {
+        if (winPanel != null) winPanel.SetActive(false);
+        if (losePanel != null) losePanel.SetActive(false);
+    }
 
     private void HandleShopClosed() => roundManager.StartRound();
 
@@ -283,8 +324,8 @@ public class RoundController : MonoBehaviour
         roundManager.SubmitSolution(solutionInput.text);
         solutionInput.text = "";
 
-        if (roundManager.SolveLocked) CloseSolvePanel();            
-        else if (solveOpen) solutionInput.ActivateInputField();     
+        if (roundManager.SolveLocked) CloseSolvePanel();
+        else if (solveOpen) solutionInput.ActivateInputField();
     }
 
     private void RefreshUiMode()

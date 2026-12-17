@@ -17,14 +17,11 @@ public class ResetButtonState : MonoBehaviour
     {
         transform.localScale = Vector3.one;
 
-        // Si usas Animator para las transiciones
         if (animator != null)
         {
             animator.Rebind();
         }
 
-        // Si usas Color Tint / Sprite Swap
-        // (forzamos a que el selectable vuelva a Normal)
         if (button != null)
         {
             button.OnDeselect(null);

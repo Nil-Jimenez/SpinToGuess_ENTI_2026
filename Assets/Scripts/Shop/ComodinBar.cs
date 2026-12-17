@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-// Huecos de comodines durante la ronda: clic o teclas 1, 2, 3
 public class ComodinBar : MonoBehaviour
 {
     [SerializeField] private PlayerInventory inventory;

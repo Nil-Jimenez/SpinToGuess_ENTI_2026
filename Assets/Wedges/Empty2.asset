@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Empty2
   m_EditorClassIdentifier: Assembly-CSharp::WheelTile
   tileName: Hueco libre
-  description: "Elige un gajo para colocarlo aqu\xED"
+  description: "Elige un gajo para colocarlo aqu\xED (si caes aqui puedes volver
+    a tirar sin perder un giro, pero se restan 50\u20AC)"
   type: 0
   points: 0
   multiplier: 1

@@ -14,7 +14,14 @@ public class DialogueManager : MonoBehaviour
     private int currentLine;
     private bool isTyping;
     private bool isActive;
+    private bool isInteracting;
     private Coroutine typingCoroutine;
+    private InputSystem_Actions inputActions;
+
+    private void Awake()
+    {
+        inputActions = new InputSystem_Actions();
+    }
 
     private void Start()
     {
@@ -30,13 +37,19 @@ public class DialogueManager : MonoBehaviour
         dialoguePanel.SetActive(true);
         ShowLine();
     }
+    public void Interact()
+    {
+        isInteracting = true;
+    }
 
     private void Update()
     {
         if (!isActive) return;
 
-        if (Input.GetMouseButtonDown(0))
+        if (isInteracting)
         {
+            isInteracting = false;
+
             if (isTyping)
             {
                 StopCoroutine(typingCoroutine);

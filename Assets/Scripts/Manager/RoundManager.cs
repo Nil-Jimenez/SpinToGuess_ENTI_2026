@@ -1,10 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.Experimental.GlobalIllumination;
-using UnityEngine.InputSystem.HID;
+
 
 public partial class RoundManager : MonoBehaviour
 {
@@ -27,12 +25,14 @@ public partial class RoundManager : MonoBehaviour
     [SerializeField] private WheelTile bankruptTile;
 
     [Header("Reglas de la ronda")]
+    [SerializeField, Min(1)] private int totalRounds = 5;
     [SerializeField] private int spinsPerRound = 6;
     [SerializeField] private int difficulty = 1;
     [SerializeField] private int vowelCost = 100;
     [SerializeField] private int vowelCostIncrease = 50;
     [SerializeField] private int moneyPerLeftoverSpin = 100;
     [SerializeField] private int bankruptPenalty = 200;
+    [SerializeField] private int emptySlotPenalty = 50;
 
     [Header("Gajos especiales")]
     [SerializeField] private int[] streakValues = { 25, 50, 100 };
@@ -41,7 +41,7 @@ public partial class RoundManager : MonoBehaviour
     [SerializeField] private float extraSpinDelay = 1.2f;
 
 
-    
+
     public RoundContext Context { get; private set; }
     public PhraseBoard Board { get; private set; }
     private State state;
@@ -58,12 +58,17 @@ public partial class RoundManager : MonoBehaviour
 
     public bool InStreak => inStreak;
     public int CurrentVowelCost => vowelCost + vowelsBought * vowelCostIncrease;
+    public bool IsBuyingVowel => vowelPaid;
+    public bool CanBuyVowel => CurrentState == State.ChoosingConsonant && !inStreak && !vowelPaid
+        && currentTile != null && currentTile.type == TileType.Value
+        && Board.HasHiddenVowels && Context.RoundMoney >= CurrentVowelCost;
 
     public event Action<State> StateChanged;
     public event Action VowelPurchased;
     public event Action<RoundContext> RoundStarted;
     public event Action<int> RoundWon;
     public event Action RoundLost;
+    public event Action GameFinished;
     public event Action<string> Message;
     public event Action<string> TileDescription;
 
@@ -79,6 +84,7 @@ public partial class RoundManager : MonoBehaviour
     private int roundIndex;
 
     public int RoundNumber => roundIndex + 1;
+    public int RemainingRounds => Mathf.Max(0, totalRounds - roundIndex);   
     private bool solveLocked;
     public bool SolveLocked => solveLocked;
 
@@ -104,6 +110,13 @@ public partial class RoundManager : MonoBehaviour
 
     public void StartRound()
     {
+        
+        if (roundIndex >= totalRounds)
+        {
+            GameFinished?.Invoke();
+            return;
+        }
+
         wheel.RestoreLayout();
 
         var settings = phraseSet.GetRound(roundIndex);
@@ -122,7 +135,7 @@ public partial class RoundManager : MonoBehaviour
         activeComodin = null;
 
         var entry = phraseSet.GetRandom(roundDifficulty, usedPhrases);
-        if (entry == null) 
+        if (entry == null)
         {
             usedPhrases.Clear();
             entry = phraseSet.GetRandom(roundDifficulty, usedPhrases);
@@ -145,7 +158,7 @@ public partial class RoundManager : MonoBehaviour
     private IEnumerator FlashCoroutine(Color color)
     {
         spotLight.color = color;
-        if(spotLight.color == Color.red)
+        if (spotLight.color == Color.red)
         {
             audioSource.PlayOneShot(wrong);
         }
@@ -164,7 +177,7 @@ public partial class RoundManager : MonoBehaviour
     }
 
 
-    public void FlashRojo()  => IniciarFlash(Color.red);
+    public void FlashRojo() => IniciarFlash(Color.red);
     public void FlashVerde() => IniciarFlash(Color.green);
 
     public bool CanSpin => Context != null && CurrentState == State.WaitingAction && Context.HasSpins;
@@ -175,7 +188,7 @@ public partial class RoundManager : MonoBehaviour
     {
         if (CurrentState != State.WaitingAction || !Context.HasSpins) return;
         solveLocked = false;
-        if (activeComodin == null) 
+        if (activeComodin == null)
         {
             Context.UseSpin();
             if (doubleValues) wheel.ReplaceRandomTile(loseTurnTile);
@@ -239,7 +252,7 @@ public partial class RoundManager : MonoBehaviour
             return false;
         }
 
-        vowelPaid = true;   
+        vowelPaid = true;
         return true;
     }
 
@@ -326,7 +339,7 @@ public partial class RoundManager : MonoBehaviour
         FlashRojo();
         Context.UseSpin();
         solveLocked = true;
-        FinishAction();   
+        FinishAction();
     }
 
     public void StandStreak()
@@ -363,12 +376,19 @@ public partial class RoundManager : MonoBehaviour
     }
 
 
-
+    // control de resultados del gajo
     private void HandleSpinFinished(WheelTile tile)
     {
         if (activeComodin != null)
         {
             StartCoroutine(ResolveComodinSpin(tile));
+            return;
+        }
+
+        
+        if (tile == null)
+        {
+            ResolveEmptySlot();
             return;
         }
 
@@ -379,37 +399,26 @@ public partial class RoundManager : MonoBehaviour
         if (comodinInsured)
         {
             comodinInsuranceLeft--;
-            RefreshActiveComodins();   
+            RefreshActiveComodins();
         }
 
-        if (tile != null)
+        bool saveBankrupt = tile.type == TileType.Bankrupt && (insured || comodinInsured);
+        bool saveLoseTurn = tile.type == TileType.LoseTurn && comodinInsured;
+
+        if (saveBankrupt || saveLoseTurn)
         {
-            bool saveBankrupt = tile.type == TileType.Bankrupt && (insured || comodinInsured);
-            bool saveLoseTurn = tile.type == TileType.LoseTurn && comodinInsured;
+            WheelTile safe = NextSafeTile(wheel.LastWinningSlot, comodinInsured);
 
-            if (saveBankrupt || saveLoseTurn)
+            if (safe != null)
             {
-                WheelTile safe = NextSafeTile(wheel.LastWinningSlot, comodinInsured);
-
-                if (safe != null)
-                {
-                    tile = safe;
-                    Message?.Invoke(saveBankrupt
-                        ? "El seguro te salva de la Bancarrota"
-                        : "El seguro te salva de Perder Turno");
-                }
+                tile = safe;
+                Message?.Invoke(saveBankrupt
+                    ? "El seguro te salva de la Bancarrota"
+                    : "El seguro te salva de Perder Turno");
             }
         }
 
         currentTile = tile;
-
-        if (tile == null)
-        {
-            TileDescription?.Invoke("Hueco vacío\nNo pasa nada, pierdes la tirada");
-            Message?.Invoke("Hueco vacío");
-            FinishAction();
-            return;
-        }
 
         currentValue = tile.points * tile.multiplier;
         if (doubleValues && tile.type == TileType.Value) currentValue *= 2;
@@ -418,7 +427,6 @@ public partial class RoundManager : MonoBehaviour
             ? ""
             : tile.description.Replace("{value}", currentValue.ToString());
         TileDescription?.Invoke(desc == "" ? tile.tileName : $"{tile.tileName}\n{desc}");
-
 
         switch (tile.type)
         {
@@ -472,52 +480,70 @@ public partial class RoundManager : MonoBehaviour
     }
 
 
+    private void ResolveEmptySlot()
+    {
+        currentTile = null;
+
+        int moneyBefore = Context.RoundMoney;
+        LoseMoney(emptySlotPenalty);
+        int lost = moneyBefore - Context.RoundMoney;
+
+        Context.AddSpins(1);   
+
+        string text = lost > 0 ? $"Hueco vacío: -{lost} €. Vuelve a tirar" : "Hueco vacío: vuelve a tirar";
+        TileDescription?.Invoke($"Hueco vacío\nPierdes {emptySlotPenalty} €, pero no la tirada");
+        Message?.Invoke(text);
+        FlashRojo();
+        FinishAction();
+    }
+
+    // aplica el resultado de un gajo de valor doble o mitad, o balance
     private void ApplyTileResult(int found)
     {
         bool hit = found > 0;
         FlashResultado(hit);
 
-    switch (currentTile.type)
-    {
-        case TileType.Value:
-            if (hit)
-            {
-                int earned = currentValue * found;
-                Context.AddMoney(earned);
+        switch (currentTile.type)
+        {
+            case TileType.Value:
+                if (hit)
+                {
+                    int earned = currentValue * found;
+                    Context.AddMoney(earned);
 
-                Message?.Invoke($"¡Correcto! +{earned} €");
-            }
-            else
-            {
-                Message?.Invoke("Has fallado");
-            }
-            break;
+                    Message?.Invoke($"¡Correcto! +{earned} €");
+                }
+                else
+                {
+                    Message?.Invoke("Has fallado");
+                }
+                break;
 
-        case TileType.DoubleOrHalf:
-            if (hit)
-            {
-                if (Context.RoundMoney > 0)
-                    Context.SetRoundMoney(Context.RoundMoney * 2);
+            case TileType.DoubleOrHalf:
+                if (hit)
+                {
+                    if (Context.RoundMoney > 0)
+                        Context.SetRoundMoney(Context.RoundMoney * 2);
 
-                Message?.Invoke("¡Tu bote se duplica!");
-            }
-            else
-            {
-                if (Context.RoundMoney > 0)
-                    Context.SetRoundMoney(Context.RoundMoney / 2);
+                    Message?.Invoke("¡Tu bote se duplica!");
+                }
+                else
+                {
+                    if (Context.RoundMoney > 0)
+                        Context.SetRoundMoney(Context.RoundMoney / 2);
 
-                Message?.Invoke("Has fallado: tu bote se reduce a la mitad");
-            }
-            break;
+                    Message?.Invoke("Has fallado: tu bote se reduce a la mitad");
+                }
+                break;
 
-        case TileType.Balance:
-            if (hit)
-                Context.AddMoney(currentTile.points);
+            case TileType.Balance:
+                if (hit)
+                    Context.AddMoney(currentTile.points);
 
-            if (wheel.ReplaceRandomTile(bankruptTile))
-                Message?.Invoke("Un gajo se ha convertido en Bancarrota");
-            break;
-    }
+                if (wheel.ReplaceRandomTile(bankruptTile))
+                    Message?.Invoke("Un gajo se ha convertido en Bancarrota");
+                break;
+        }
     }
 
 
@@ -645,7 +671,7 @@ public partial class RoundManager : MonoBehaviour
         {
             CurrentState = State.RoundOver;
             RoundLost?.Invoke();
-            roundIndex = 0;        
+            roundIndex++;   
             return;
         }
 

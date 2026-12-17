@@ -6,14 +6,13 @@ using UnityEngine.Events;
 
 public class WheelDeckEditor : MonoBehaviour
 {
-    // Una posición seleccionable de la ruleta vertical: un gajo colocado o una mitad libre
     private struct Spot
     {
         public int slot;
         public bool extra;
         public HalfSide side;
         public bool empty;
-        public bool fullSlot;   // hueco vacío de tamaño 1 (hueco entero libre)
+        public bool fullSlot;   
     }
 
     [Header("Referencias")]
@@ -25,10 +24,8 @@ public class WheelDeckEditor : MonoBehaviour
     [Header("Ruleta vertical")]
     [SerializeField] private Transform previewRoot;
     [SerializeField] private float selectedLift = 0.15f;
-    [Header("Huecos libres (solo en la tienda)")]
-    [Tooltip("Gajo 'vacío' de tamaño 1. Se muestra en los huecos enteros libres. Si está vacío, un hueco libre se muestra como dos mitades")]
+    [Header("Huecos libres")]
     [SerializeField] private WheelTile emptyFullTile;
-    [Tooltip("Gajo 'vacío' de tamaño 0.5. Se muestra en cada mitad libre")]
     [SerializeField] private WheelTile emptyHalfTile;
 
     [Header("Gajos en venta")]
@@ -85,7 +82,6 @@ public class WheelDeckEditor : MonoBehaviour
         shop.Opened += HandleOpened;
         shop.Closed += HandleClosed;
         shop.Restocked += RollOffers;
-        roundManager.RoundLost += ResetWheel;
     }
 
     private void OnDisable()
@@ -96,8 +92,6 @@ public class WheelDeckEditor : MonoBehaviour
             shop.Closed -= HandleClosed;
             shop.Restocked -= RollOffers;
         }
-
-        if (roundManager != null) roundManager.RoundLost -= ResetWheel;
     }
 
     private void HandleOpened()
@@ -162,8 +156,7 @@ public class WheelDeckEditor : MonoBehaviour
             restockCostText.text = $"Reponer: {currentRestockCost} €";
     }
 
-    // ---------- Ruleta vertical ----------
-
+    //ruleta tienda
     private void ClearPreview()
     {
         foreach (var o in previewObjects)
@@ -208,8 +201,7 @@ public class WheelDeckEditor : MonoBehaviour
         MakePickable(obj, $"Quitar {tile.tileName}", () => PickSpot(id));
     }
 
-    /// Detecta el espacio libre de un hueco (entero = 1, o mitad = 0.5)
-    /// y le pone el gajo "vacío" del tamaño que toca para poder seleccionarlo.
+    /// detecta el espacio libre de un huecoprar poner gajo vacio
     private void AddFreeSpots(int i)
     {
         WheelSlot slot = wheel.slots[i];
@@ -249,7 +241,7 @@ public class WheelDeckEditor : MonoBehaviour
         float per = 360f / wheel.slots.Length;
         float center = wheel.TileCenterAngle(i, emptyHalfTile, side);
 
-        // Si un gajo grande de al lado ocupa ese espacio, no hay hueco libre
+        // si un gajo grande de al lado ocupa ese espaci no hay hueco libre
         if (!wheel.CanPlaceArc(center, per * emptyHalfTile.slotSize)) return;
 
         AddEmpty(i, side, emptyHalfTile, false);
@@ -270,11 +262,9 @@ public class WheelDeckEditor : MonoBehaviour
         MakePickable(obj, "Colocar en hueco libre", () => PickSpot(id));
     }
 
-    // ---------- Colocación ----------
 
     private bool Check(Spot sp, WheelTile add, HalfSide side)
     {
-        // Un hueco libre no sustituye nada; un gajo colocado se ignora porque se va a quitar
         int ignoreSlot = sp.empty ? -1 : sp.slot;
         return wheel.CanPlace(add, sp.slot, side, ignoreSlot, sp.extra);
     }
@@ -300,7 +290,6 @@ public class WheelDeckEditor : MonoBehaviour
         return false;
     }
 
-    // ---------- Ofertas ----------
 
     private void RollOffers()
     {
@@ -362,7 +351,6 @@ public class WheelDeckEditor : MonoBehaviour
             offerLabels[i].text = text;
     }
 
-    // ---------- Selección ----------
 
     private void PickSpot(int id)
     {
@@ -490,8 +478,7 @@ public class WheelDeckEditor : MonoBehaviour
         interactable.AddListener(action);
     }
 
-    // ---------- Mensajes ----------
-
+    //mensajes
     private void Say(string text)
     {
         if (messageRoutine != null)

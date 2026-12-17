@@ -14,7 +14,7 @@ public class WheelSpinInput : MonoBehaviour
     [SerializeField] private WheelController wheel;
     [SerializeField] private RoundManager roundManager;
 
-    [Header("Tirar hacia atrás")]
+    [Header("Tirar hacia atras")]
     [SerializeField] private float pixelsForFullPull = 250f;
     [Range(0.05f, 0.5f)]
     [SerializeField] private float minPullToArm = 0.15f;

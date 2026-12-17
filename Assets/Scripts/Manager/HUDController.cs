@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Security.Cryptography;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class HUDController : MonoBehaviour
@@ -67,12 +68,17 @@ public class HUDController : MonoBehaviour
 
     private void OnEnable()
     {
-        roundManager.RoundStarted += OnRoundStarted;
-        roundManager.Message += ShowMessage;
-        roundManager.TileDescription += ShowShopDescription;
-        roundManager.ComodinDescription += ShowComodinDescription;
-        roundManager.ActiveComodinName += ShowActiveComodin;
-        inventory.Changed += UpdateDebt;
+        if (roundManager != null)
+        {
+            roundManager.RoundStarted += OnRoundStarted;
+            roundManager.Message += ShowMessage;
+            roundManager.TileDescription += ShowShopDescription;
+            roundManager.ComodinDescription += ShowComodinDescription;
+            roundManager.ActiveComodinName += ShowActiveComodin;
+            inventory.Changed += UpdateDebt;
+
+        }
+        
     }
 
     private void OnDisable()
@@ -119,10 +125,26 @@ public class HUDController : MonoBehaviour
         moneyText.text = $"{money} €";
         moneyText.color = money < 0 ? negativeMoneyColor : normalMoneyColor;
     }
-    private void UpdateSpins(int spins) => spinsText.text = spins.ToString();
-    private void UpdateDebt() => debtText.text = $"{inventory.Debt} €";
 
-    //Interaccion
+    private void UpdateSpins(int spins) 
+    {
+        if(spinsText  != null)
+        spinsText.text = spins.ToString();
+
+
+    }
+
+
+
+
+    private void UpdateDebt()
+    {
+        if(debtText != null)
+        debtText.text = $"{inventory.Debt} €";
+    } 
+
+
+    //interaccion
     public void EnableInteractionText(string text)
     {
         interactionText.text = text;
@@ -135,7 +157,7 @@ public class HUDController : MonoBehaviour
         InteractionRoot.SetActive(false);
     }
 
-    //Descripcion de gajo
+    //descripcion de gajo
     public void ShowShopDescription(string text)
     {
         if (shopDescriptionText != null) shopDescriptionText.text = text;
@@ -144,7 +166,7 @@ public class HUDController : MonoBehaviour
 
     public void HideShopDescription() => ShowShopDescription("");
 
-    //Descripcion de comodin
+    //descripcion de comodin
     public void ShowComodinDescription(string text)
     {
         pinnedComodinText = text ?? "";
@@ -177,14 +199,14 @@ public class HUDController : MonoBehaviour
         if (comodinDescriptionPanel != null) comodinDescriptionPanel.SetActive(text != "");
     }
 
-    //Comodin activo 
+    //comodin activo 
     public void ShowActiveComodin(string comodinName)
     {
         if (activeComodinText != null) activeComodinText.text = comodinName;
         if (activeComodinPanel != null) activeComodinPanel.SetActive(!string.IsNullOrEmpty(comodinName));
     }
 
-    //Mensajes de ronda
+    //mensajes de ronda
     public void ShowMessage(string msg)
     {
         if (messageRoutine != null) StopCoroutine(messageRoutine);

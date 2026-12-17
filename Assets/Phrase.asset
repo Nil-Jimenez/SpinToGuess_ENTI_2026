@@ -13,17 +13,14 @@ MonoBehaviour:
   m_Name: Phrase
   m_EditorClassIdentifier: Assembly-CSharp::PhraseSet
   entries:
-  - category: "Tres Sin\xF3nimos"
-    text: ca
-    difficulty: 1
-  - category: "Refr\xE1n"
-    text: "a caballo regalado \n\nno le mires \n\nel dentado"
-    difficulty: 2
   - category: "Serie de Televisi\xF3n "
     text: Los Serrano
-    difficulty: 2
+    difficulty: 1
   - category: Libro
     text: "DON QUIJOTE \n\nDE LA MANCHA"
+    difficulty: 2
+  - category: "Refr\xE1n"
+    text: "a caballo regalado \n\nno le mires \n\nel dentado"
     difficulty: 3
   - category: Backup
     text: 'Copia de seguridad

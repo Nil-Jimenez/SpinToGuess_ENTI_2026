@@ -58,8 +58,8 @@ public class CameraMovement : MonoBehaviour
     {
         inputActions.Player.Look.Enable();
         inputActions.Player.Move.Enable();
-        inputActions.Player.Jump.Enable(); 
-        inputActions.Player.Jump.performed += OnJumpPerformed; 
+        inputActions.Player.Jump.Enable();
+        inputActions.Player.Jump.performed += OnJumpPerformed;
     }
 
     private void OnDisable()
@@ -67,7 +67,7 @@ public class CameraMovement : MonoBehaviour
         inputActions.Player.Look.Disable();
         inputActions.Player.Move.Disable();
         inputActions.Player.Jump.Disable();
-        inputActions.Player.Jump.performed -= OnJumpPerformed; 
+        inputActions.Player.Jump.performed -= OnJumpPerformed;
     }
 
     private void OnJumpPerformed(InputAction.CallbackContext ctx)
@@ -143,7 +143,7 @@ public class CameraMovement : MonoBehaviour
         savedBodyPosition = playerBody.position;
         savedBodyRotation = playerBody.rotation;
 
-        pitch = Mathf.DeltaAngle(0f, baseRotation.eulerAngles.x); 
+        pitch = Mathf.DeltaAngle(0f, baseRotation.eulerAngles.x);
         currentOffset = Vector2.zero;
         verticalVelocity = 0f;
 
@@ -215,6 +215,62 @@ public class CameraMovement : MonoBehaviour
         firstPersonMode = value;
     }
 
+    // Calcula la posicoin y hacia donde mirara la camara
+    public bool TryGetFirstPersonPose(Vector3 cameraLocalPosition, Vector3 target,
+        float teleportDistance, out Vector3 bodyPosition, out Vector3 eye, out float yaw, out float lookPitch)
+    {
+        eye = bodyPosition = Vector3.zero;
+        yaw = lookPitch = 0f;
+
+        Transform body = playerBody != null ? playerBody : transform.parent;
+        if (body == null || transform.parent == null) return false;
+
+        Vector3 currentEye = transform.parent.TransformPoint(cameraLocalPosition);
+        Vector3 offset = Quaternion.Inverse(body.rotation) * (currentEye - body.position);
+
+        Vector3 direction = target - body.position;
+
+        // Avanza en horizontal hacia el objetivo, sin llegar a pasarlo
+        Vector3 flat = new Vector3(direction.x, 0f, direction.z);
+        float step = Mathf.Min(teleportDistance, Mathf.Max(0f, flat.magnitude - 0.5f));
+        bodyPosition = body.position + flat.normalized * step;
+
+        direction = target - bodyPosition;
+        yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+        eye = bodyPosition + Quaternion.Euler(0f, yaw, 0f) * offset;
+
+        direction = target - eye;
+        yaw = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+        eye = bodyPosition + Quaternion.Euler(0f, yaw, 0f) * offset;
+
+        direction = target - eye;
+        float flatDistance = new Vector2(direction.x, direction.z).magnitude;
+        lookPitch = -Mathf.Atan2(direction.y, flatDistance) * Mathf.Rad2Deg;
+        lookPitch = Mathf.Clamp(lookPitch, -maxLookAngle, maxLookAngle);
+        return true;
+    }
+
+    public void EnterFirstPersonLookingAt(Vector3 target, float teleportDistance = 0f)
+    {
+        canMove = true;
+        firstPersonMode = true;
+
+        if (!isFirstPerson) EnterFirstPerson();
+        if (!isFirstPerson) return;
+
+        if (!TryGetFirstPersonPose(transform.localPosition, target, teleportDistance,
+                out Vector3 bodyPosition, out _, out float yaw, out float lookPitch))
+            return;
+
+        if (characterController != null) characterController.enabled = false;
+        playerBody.SetPositionAndRotation(bodyPosition, Quaternion.Euler(0f, yaw, 0f));
+        if (characterController != null) characterController.enabled = true;
+        pitch = lookPitch;
+        transform.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        LookDirection = transform.forward;
+        SetCursorFree(false);
+    }
+
     private void SetCursorFree(bool free)
     {
         Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
@@ -225,7 +281,7 @@ public class CameraMovement : MonoBehaviour
     public void onUI()
     {
         canMove = false;
-        if (isFirstPerson) SetCursorFree(true); 
+        if (isFirstPerson) SetCursorFree(true);
     }
 
     public void onGame()
@@ -288,7 +344,7 @@ public class CameraMovement : MonoBehaviour
 
         if (isFirstPerson)
         {
-            SetCursorFree(false); 
+            SetCursorFree(false);
             yield break;
         }
 

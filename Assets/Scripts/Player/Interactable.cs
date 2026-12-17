@@ -14,7 +14,6 @@ public class Interactable : MonoBehaviour
     public event Action Unhovered;
 
     [SerializeField] private UnityEvent onInteraction;
-    [SerializeField] private UnityEvent onHovered;
     [SerializeField] private AudioClip hoverClip;
 
     private void Awake()
@@ -33,12 +32,6 @@ public class Interactable : MonoBehaviour
         onInteraction?.Invoke();
     }
 
-    public void Hover()
-    {
-        onHovered?.Invoke();
-    }
-
-
     public void DisableOutline()
     {
         bool wasHovered = isHovered;
@@ -56,7 +49,6 @@ public class Interactable : MonoBehaviour
     {
         if (isHovered)
         {
-            Hover();
             return;
         }
 
@@ -75,12 +67,7 @@ public class Interactable : MonoBehaviour
     {
         onInteraction ??= new UnityEvent();
         onInteraction.AddListener(action);
-
-        onHovered ??= new UnityEvent();
-        onHovered.AddListener(action);
     }
-
-   
 
     private void PlayHoverSound()
     {

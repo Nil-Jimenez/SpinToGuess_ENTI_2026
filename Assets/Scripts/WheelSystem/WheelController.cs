@@ -50,7 +50,6 @@ public class WheelController : MonoBehaviour
     private WheelTile[] savedExtras;
     private float aimStartAngle;
 
-    // ---------- Helpers ----------
 
     public static bool IsHalf(WheelTile tile)
     {
@@ -64,7 +63,6 @@ public class WheelController : MonoBehaviour
 
     private static void NormalizeSlot(WheelSlot slot)
     {
-        // El extra solo existe si ambas mitades caben en el hueco
         if (!IsHalf(slot.tile) || !IsHalf(slot.extraTile))
         {
             slot.extraTile = null;
@@ -84,7 +82,7 @@ public class WheelController : MonoBehaviour
         return angle;
     }
 
-    /// Ángulo central de una mitad concreta de un hueco (para dibujar huecos libres)
+    /// angulo central de una mitad concreta de un hueco 
     public float HalfCenterAngle(int index, HalfSide side)
     {
         return index * anglePerSlot + (side == HalfSide.First ? -1f : 1f) * anglePerSlot * 0.25f;
@@ -122,8 +120,7 @@ public class WheelController : MonoBehaviour
         }
     }
 
-    // ---------- Colocación ----------
-
+    //colocacion
     private bool Overlaps(float center, float width, int j, WheelTile other, HalfSide side)
     {
         if (other == null)
@@ -136,7 +133,6 @@ public class WheelController : MonoBehaviour
         return distance < (width + anglePerSlot * other.slotSize) * 0.5f - 0.01f;
     }
 
-    /// ¿Cabe un arco (centro + ancho en grados) sin pisar ningún gajo?
     /// ignoreSlot/ignoreExtra permiten ignorar el gajo que se va a sustituir.
     public bool CanPlaceArc(float center, float width, int ignoreSlot = -1, bool ignoreExtra = false)
     {
@@ -170,7 +166,6 @@ public class WheelController : MonoBehaviour
         return CanPlaceArc(TileCenterAngle(index, tile, side), anglePerSlot * tile.slotSize, ignoreSlot, ignoreExtra);
     }
 
-    // ---------- Ciclo de vida ----------
 
     private void OnValidate()
     {
@@ -236,8 +231,7 @@ public class WheelController : MonoBehaviour
         }
     }
 
-    // ---------- Gajos visuales ----------
-
+    //spawnear gajos visuales
     private GameObject SpawnTile(int index, WheelTile tile, HalfSide side)
     {
         if (tile == null || tile.tileVisualPrefab == null)
@@ -293,7 +287,7 @@ public class WheelController : MonoBehaviour
         extraObjects[index] = SpawnTile(index, slot.extraTile, Opposite(slot.halfSide));
     }
 
-    // ---------- Editar la ruleta ----------
+    //editar la ruleta
 
     private void SaveSlot(int index)
     {
@@ -307,8 +301,7 @@ public class WheelController : MonoBehaviour
         savedExtras[index] = slots[index].extraTile;
     }
 
-    /// Coloca un gajo en un hueco y lado concretos. Si es de medio tamaño y la otra mitad
-    /// ya tiene un gajo de medio tamaño, se queda en esa otra mitad sin quitar el que había.
+    /// Coloca un gajo en un hueco y lado concretos. si es de medio tamano y la otra mitad ya tiene un gajo de medio tamano, se queda en esa otra mitad sin quitar el que habia
     public void SetTile(int index, WheelTile tile, HalfSide side = HalfSide.First)
     {
         if (index < 0 || index >= slotCount)
@@ -339,7 +332,6 @@ public class WheelController : MonoBehaviour
         RefreshSlot(index);
     }
 
-    /// Fija el contenido completo de un hueco (principal, lado y extra)
     public void SetSlot(int index, WheelTile tile, HalfSide side, WheelTile extra = null)
     {
         if (index < 0 || index >= slotCount)
@@ -357,7 +349,6 @@ public class WheelController : MonoBehaviour
         RefreshSlot(index);
     }
 
-    /// Quita el gajo indicado (principal o extra) y coloca 'add' en su lugar.
     public void ReplaceTileAt(int index, bool extra, WheelTile add, HalfSide side)
     {
         if (index < 0 || index >= slotCount)
@@ -373,7 +364,6 @@ public class WheelController : MonoBehaviour
         }
         else if (slot.extraTile != null)
         {
-            // El extra pasa a ser el principal
             slot.halfSide = Opposite(slot.halfSide);
             slot.tile = slot.extraTile;
             slot.extraTile = null;
@@ -386,8 +376,7 @@ public class WheelController : MonoBehaviour
         SetTile(index, add, side);
     }
 
-    /// Busca sitio automáticamente: primero una mitad libre (si el gajo es de medio tamaño),
-    /// luego un hueco vacío. Devuelve false si no cabe.
+
     public bool TryAddTile(WheelTile tile)
     {
         if (tile == null)
@@ -502,7 +491,6 @@ public class WheelController : MonoBehaviour
         }
         else
         {
-            // El reemplazo ocupa el hueco entero (o no hay otra mitad que conservar)
             slot.tile = replacement;
             slot.halfSide = HalfSide.First;
             slot.extraTile = null;
@@ -513,7 +501,6 @@ public class WheelController : MonoBehaviour
         return true;
     }
 
-    // ---------- Consultas ----------
 
     public bool HasTileOfType(TileType type)
     {
@@ -552,16 +539,14 @@ public class WheelController : MonoBehaviour
         return sum;
     }
 
-    /// Compatible con el código antiguo: si se llama con el hueco ganador,
-    /// sabe solo si el que ha salido era el gajo principal o el extra.
+
     public WheelTile GetNextTileNot(int fromIndex, TileType excluded)
     {
         bool fromExtra = fromIndex == LastWinningSlot && LastWinningIsExtra;
         return GetNextTileNot(fromIndex, fromExtra, excluded);
     }
 
-    /// Siguiente gajo (en orden de posición en la ruleta) que no sea del tipo excluido.
-    /// Dentro de un hueco, la mitad First va antes que la Second.
+
     public WheelTile GetNextTileNot(int fromIndex, bool fromExtra, TileType excluded)
     {
         if (fromIndex < 0 || fromIndex >= slotCount)
@@ -581,8 +566,7 @@ public class WheelController : MonoBehaviour
 
             for (int pos = 0; pos < 2; pos++)
             {
-                // Primera vuelta: solo lo que va después del gajo actual.
-                // Última vuelta: hasta el propio gajo actual.
+            
                 if (k == 0 && pos <= currentPos) continue;
                 if (k == slotCount && pos > currentPos) continue;
 
@@ -599,7 +583,7 @@ public class WheelController : MonoBehaviour
         return null;
     }
 
-    // ---------- Apuntar y girar ----------
+    //girar
 
     public void BeginAim()
     {

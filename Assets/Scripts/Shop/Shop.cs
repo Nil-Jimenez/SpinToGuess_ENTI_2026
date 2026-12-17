@@ -4,12 +4,12 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.SceneManagement;
 
 public class Shop : MonoBehaviour
 {
     [SerializeField] private PlayerInventory inventory;
     [SerializeField] private CameraMovement cameraMovement;
+    [SerializeField] private CameraRig cameraRig;
     [SerializeField] private Interactable restockInteractable;
     [SerializeField] private HUDController hud;
     [SerializeField] private GameObject shopRoot;
@@ -34,6 +34,7 @@ public class Shop : MonoBehaviour
 
     public bool IsOpen { get; private set; }
 
+    private bool isReady;   
     private int wins;
     private int restocks;
     private int CurrentRestockCost => restockCost + restocks * restockCostIncrease;
@@ -74,17 +75,26 @@ public class Shop : MonoBehaviour
     public void Open()
     {
         IsOpen = true;
+        isReady = false;
         restocks = 0;
         shopRoot.SetActive(true);
         Fill();
         Say("");
         RefreshTexts();
         hud.HideShopDescription();
-        cameraMovement.onGame();
-        cameraMovement.SetFirstPerson(true);
-
         Debug.Log("Shop: Open ejecutado");
         Opened?.Invoke();
+
+        if (cameraRig != null)
+        {
+            cameraRig.PlayShopIntro(() => isReady = true);
+        }
+        else
+        {
+            cameraMovement.onGame();
+            cameraMovement.SetFirstPerson(true);
+            isReady = true;
+        }
     }
 
     public void Close()
@@ -101,13 +111,14 @@ public class Shop : MonoBehaviour
             HUDController.instance.HideComodinHover();
         }
 
+        if (cameraRig != null) cameraRig.CancelShopIntro();
         cameraMovement.SetFirstPerson(false);
         Closed?.Invoke();
     }
 
     public void Restock()
     {
-        if (!IsOpen) return;
+        if (!IsOpen || !isReady) return;
         if (!inventory.TrySpend(CurrentRestockCost))
         {
             Say("No tienes dinero para el restock");
@@ -135,7 +146,7 @@ public class Shop : MonoBehaviour
     private void Buy(ShopItem item)
     {
         Comodin comodin = item.Comodin;
-        if (!IsOpen || comodin == null) return;
+        if (!IsOpen || !isReady || comodin == null) return;
 
         if (!inventory.TryBuy(comodin))
         {
@@ -205,7 +216,7 @@ public class Shop : MonoBehaviour
 
     public void PayDebt(int amount)
     {
-        if (!IsOpen) return;
+        if (!IsOpen || !isReady) return;
 
         if (inventory.Debt <= 0)
         {
@@ -219,10 +230,9 @@ public class Shop : MonoBehaviour
             return;
         }
 
-        if(inventory.Debt == 0)
+        if (inventory.Debt == 0)
         {
             Say("¡Deuda saldada!");
-            SceneManager.LoadScene(0);
         }
         else
         {
