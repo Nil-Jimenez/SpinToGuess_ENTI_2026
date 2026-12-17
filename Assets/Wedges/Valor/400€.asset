@@ -19,4 +19,4 @@ MonoBehaviour:
   multiplier: 1
   shopPrice: 200
   slotSize: 0.5
-  tileVisualPrefab: {fileID: 8225626178119711091, guid: 83ac683b52e5d5a449f575807a7022ce, type: 3}
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: 626dd6297f225124585d181e093f0ee6, type: 3}

@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c2ea4056dd11e1046ac67d4146b345a1, type: 3}
   m_Name: Empty2
   m_EditorClassIdentifier: Assembly-CSharp::WheelTile
-  tileName: Espacio Vacio
-  description: 
+  tileName: Hueco libre
+  description: "Elige un gajo para colocarlo aqu\xED"
   type: 0
   points: 0
   multiplier: 1
   shopPrice: 100
   slotSize: 1
-  tileVisualPrefab: {fileID: 8225626178119711091, guid: ddf5fe4f09e70e740909147014d0725b, type: 3}
+  tileVisualPrefab: {fileID: 8225626178119711091, guid: 94b24d51c61d86c47b402896707f0f55, type: 3}

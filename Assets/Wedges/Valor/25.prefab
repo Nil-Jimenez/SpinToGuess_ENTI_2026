@@ -609,6 +609,9 @@ MonoBehaviour:
   onInteraction:
     m_PersistentCalls:
       m_Calls: []
+  onHovered:
+    m_PersistentCalls:
+      m_Calls: []
   hoverClip: {fileID: 8300000, guid: 166768b69af678c47bf340cd6c6bcbd4, type: 3}
 --- !u!1 &9001222761766095459
 GameObject:

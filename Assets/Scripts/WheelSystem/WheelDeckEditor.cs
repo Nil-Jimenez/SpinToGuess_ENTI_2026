@@ -374,8 +374,17 @@ public class WheelDeckEditor : MonoBehaviour
         {
             Spot sp = previewSpots[id];
 
-            if (sp.empty) HideInfo();
-            else ShowInfo(wheel.GetTile(sp.slot, sp.extra), "En tu ruleta");
+            if (sp.empty)
+            {
+                WheelTile emptyTile = sp.fullSlot ? emptyFullTile : emptyHalfTile;
+
+                if (emptyTile != null) ShowInfo(emptyTile, "Hueco libre");
+                else HideInfo();
+            }
+            else
+            {
+                ShowInfo(wheel.GetTile(sp.slot, sp.extra), "En tu ruleta");
+            }
         }
         else
         {

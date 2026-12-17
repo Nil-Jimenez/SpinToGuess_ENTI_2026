@@ -1,3 +1,4 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -15,6 +16,8 @@ public class TutorialManager : MonoBehaviour
         
     }
 
+    [SerializeField] private GameObject tutorialPanelComodin;
+
 
     public void StartGame()
     {
@@ -23,4 +26,21 @@ public class TutorialManager : MonoBehaviour
 
     }
 
+
+    public void StartRutine()
+    {
+
+        StartCoroutine(TutorialCorutine());
+
+    }
+
+    private IEnumerator TutorialCorutine()
+    {
+        tutorialPanelComodin.SetActive(true);
+
+        yield return new WaitForSeconds(0f);
+
+
+
+    }
 }

@@ -13,11 +13,11 @@ MonoBehaviour:
   m_Name: Phrase
   m_EditorClassIdentifier: Assembly-CSharp::PhraseSet
   entries:
-  - category: "Refr\xE1n"
-    text: "a caballo regalado \n\nno le mires \n\nel dentado"
-    difficulty: 1
   - category: "Tres Sin\xF3nimos"
     text: ca
+    difficulty: 1
+  - category: "Refr\xE1n"
+    text: "a caballo regalado \n\nno le mires \n\nel dentado"
     difficulty: 2
   - category: "Serie de Televisi\xF3n "
     text: Los Serrano
