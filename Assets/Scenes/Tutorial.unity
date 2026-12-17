@@ -23891,7 +23891,7 @@ MonoBehaviour:
   m_VertexBufferAutoSizeReduction: 0
   m_useMaxVisibleDescender: 1
   m_pageToDisplay: 1
-  m_margin: {x: -84.29144, y: 0, z: -86.46222, w: -33.64887}
+  m_margin: {x: -164.4826, y: 0, z: -169.18575, w: -23.51944}
   m_isUsingLegacyAnimationComponent: 0
   m_isVolumetricText: 0
   m_hasFontAssetChanged: 0
@@ -42770,7 +42770,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: -3.2985, y: -427}
+  m_AnchoredPosition: {x: -3.2985, y: -520}
   m_SizeDelta: {x: 292.8006, y: 50}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1560088456
